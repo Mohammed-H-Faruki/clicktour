@@ -769,3 +769,21 @@ input.num {
 .error-text {
   color: var(--danger);
 }
+.stage.can-grab {
+  cursor: grab;
+}
+.stage.grabbing {
+  cursor: grabbing;
+}
+.tool-move {
+  cursor: default;
+}
+.segmented.tools {
+  grid-template-columns: repeat(4, 1fr);
+}
+.field > .row {
+  text-transform: none;
+}
+.field > .row > span {
+  text-transform: uppercase;
+}

@@ -1,9 +1,10 @@
 import { useRef, useState } from 'preact/hooks';
 import { appendPoint, clamp01, clampDot, normalizeRect, zoomViewport } from '../../core/geometry';
 import { isUsableRect } from '../../core/model';
+import { type Hit, hitTest, moveAnnotation, moveRect } from '../../core/shapes';
 import type { Annotation, Point, Rect, Step } from '../../core/types';
 
-export type Tool = 'hotspot' | 'blur' | 'rect' | 'ellipse' | 'text' | 'pen';
+export type Tool = 'hotspot' | 'move' | 'blur' | 'rect' | 'ellipse' | 'text' | 'pen';
 
 interface Props {
   step: Step;
@@ -18,6 +19,7 @@ interface Props {
 
 const HINTS: Record<Tool, string> = {
   hotspot: 'Click or drag on the screenshot to move the hotspot.',
+  move: 'Drag a box, circle, label, drawing or blur to move it.',
   blur: 'Drag over anything sensitive. It is pixelated in the exported file.',
   rect: 'Drag to draw a box.',
   ellipse: 'Drag to draw a circle or ellipse.',
@@ -84,6 +86,12 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
   const [draft, setDraft] = useState<{ from: Point; to: Point } | null>(null);
   const [stroke, setStroke] = useState<Point[] | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [grab, setGrab] = useState<{ hit: Hit; last: Point } | null>(null);
+  const [hovering, setHovering] = useState(false);
+  const aspect = step.width / step.height;
+  // Every tool except the hotspot can grab and drag an existing drawing or blur.
+  const findHit = (p: Point) =>
+    tool === 'hotspot' ? null : hitTest(annotations, step.blurs, p, aspect);
   const annotations = step.annotations ?? [];
 
   const toPoint = (e: PointerEvent): Point => {
@@ -100,7 +108,10 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
     if (e.button !== 0 || (e.target as HTMLElement).closest('.blur-remove')) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const p = toPoint(e);
-    if (tool === 'hotspot') {
+    const hit = findHit(p);
+    if (hit) setGrab({ hit, last: p });
+    else if (tool === 'move') return;
+    else if (tool === 'hotspot') {
       setDragging(true);
       onChange({ click: p });
     } else if (tool === 'pen') setStroke([p]);
@@ -110,6 +121,24 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
   }
 
   function move(e: PointerEvent) {
+    if (grab) {
+      const p = toPoint(e);
+      const dx = p.x - grab.last.x;
+      const dy = p.y - grab.last.y;
+      const { kind, index } = grab.hit;
+      if (kind === 'blur') {
+        onChange({ blurs: step.blurs.map((r, i) => (i === index ? moveRect(r, dx, dy) : r)) });
+      } else {
+        onChange({
+          annotations: annotations.map((a, i) =>
+            i === index ? moveAnnotation(a, dx, dy, aspect) : a,
+          ),
+        });
+      }
+      setGrab({ ...grab, last: p });
+      return;
+    }
+    if (!dragging && !stroke && !draft) setHovering(!!findHit(toPoint(e)));
     if (tool === 'hotspot' && dragging) onChange({ click: toPoint(e) });
     else if (stroke) setStroke(appendPoint(stroke, toPoint(e)));
     else if (draft) setDraft({ ...draft, to: toPoint(e) });
@@ -117,6 +146,7 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
 
   function up() {
     setDragging(false);
+    setGrab(null);
     if (stroke) {
       if (stroke.length > 1) addAnnotation({ kind: 'pen', points: stroke, color: ink });
       setStroke(null);
@@ -145,7 +175,7 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
     >
       <div
         ref={box}
-        class={`stage tool-${tool}`}
+        class={`stage tool-${tool}${grab ? ' grabbing' : hovering ? ' can-grab' : ''}`}
         style={{ aspectRatio: `${step.width} / ${step.height}`, '--accent': accent }}
         onPointerDown={down}
         onPointerMove={move}

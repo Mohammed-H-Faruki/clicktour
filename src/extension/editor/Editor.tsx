@@ -12,6 +12,7 @@ import { recordVideo } from './video';
 
 const TOOLS: [Tool, string][] = [
   ['hotspot', '◎ Hotspot'],
+  ['move', '✥ Move'],
   ['blur', '▦ Blur'],
   ['rect', '▢ Box'],
   ['ellipse', '◯ Circle'],
@@ -402,8 +403,22 @@ export function Editor({ id }: { id: string }) {
           {step.click && (
             <>
               <label class="field">
-                <span>
-                  Dot size <b>{clampDot(step.dotSize)}px</b>
+                <span class="row">
+                  <span>
+                    Dot size <b>{clampDot(step.dotSize)}px</b>
+                  </span>
+                  <button
+                    type="button"
+                    class="link"
+                    onClick={(ev) => {
+                      ev.preventDefault();
+                      const dotSize = clampDot(step.dotSize);
+                      set({ steps: steps.map((s) => ({ ...s, dotSize })) });
+                      setToast({ text: `Dot size ${dotSize}px applied to every step` });
+                    }}
+                  >
+                    Apply to all
+                  </button>
                 </span>
                 <input
                   type="range"
