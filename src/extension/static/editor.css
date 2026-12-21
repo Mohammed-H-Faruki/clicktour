@@ -724,3 +724,48 @@ input[type="range"] {
   background: #fff;
   font: inherit;
 }
+.dialog {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  gap: 14px;
+  width: min(440px, 92vw);
+  padding: 22px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45);
+}
+.modal:has(.dialog) {
+  grid-template-rows: 1fr;
+}
+.dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.dialog p {
+  margin: 0;
+  font-size: 13px;
+}
+input.num {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+.bar {
+  height: 8px;
+  border-radius: 8px;
+  background: #eef0f6;
+  overflow: hidden;
+}
+.bar div {
+  height: 100%;
+  background: var(--accent);
+}
+.row.end {
+  justify-content: flex-end;
+}
+.error-text {
+  color: var(--danger);
+}

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { slugify } from '../../core/export';
 import { clampDot, cleanTransition } from '../../core/geometry';
 import { duplicateStep, moveStep, removeStep, updateStep } from '../../core/model';
 import type { Demo, Step, TransitionType } from '../../core/types';
+import { clampSeconds } from '../../core/video';
 import { mountPlayer } from '../../player/player';
 import { loadDemo, saveDemo } from '../storage';
 import { bakeDemo, embedCode, exportHtml, exportProject } from './exporter';
 import { StepCanvas, type Tool } from './StepCanvas';
+import { recordVideo } from './video';
 
 const TOOLS: [Tool, string][] = [
   ['hotspot', '◎ Hotspot'],
@@ -32,6 +35,7 @@ export function Editor({ id }: { id: string }) {
   const [busy, setBusy] = useState('');
   const [toast, setToast] = useState<Toast>(null);
   const [preview, setPreview] = useState(false);
+  const [video, setVideo] = useState(false);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const first = useRef(true);
 
@@ -161,6 +165,14 @@ export function Editor({ id }: { id: string }) {
           </button>
           <button type="button" class="btn" disabled={!steps.length || !!busy} onClick={copyEmbed}>
             Copy embed code
+          </button>
+          <button
+            type="button"
+            class="btn"
+            disabled={!steps.length || !!busy}
+            onClick={() => setVideo(true)}
+          >
+            ⏺ Export video
           </button>
           <button
             type="button"
@@ -485,6 +497,23 @@ export function Editor({ id }: { id: string }) {
             />
           </label>
 
+          <label class="field">
+            <span>Video: seconds on screen</span>
+            <input
+              type="number"
+              class="num"
+              min={0.5}
+              max={60}
+              step={0.5}
+              placeholder="Use the video's default"
+              value={step.seconds ?? ''}
+              onInput={(e) => {
+                const v = e.currentTarget.value;
+                patchStep({ seconds: v === '' ? undefined : clampSeconds(Number(v)) });
+              }}
+            />
+          </label>
+
           <div class="field">
             <span>Redactions</span>
             <div class="row">
@@ -520,6 +549,7 @@ export function Editor({ id }: { id: string }) {
       )}
 
       {preview && <Preview demo={demo} onClose={() => setPreview(false)} />}
+      {video && <VideoDialog demo={demo} onClose={() => setVideo(false)} />}
 
       {toast && (
         <div class="toast" role="status">
@@ -572,6 +602,106 @@ function Preview({ demo, onClose }: { demo: Demo; onClose: () => void }) {
         </button>
       </div>
       <div class="modal-body" ref={host} />
+    </div>
+  );
+}
+
+function VideoDialog({ demo, onClose }: { demo: Demo; onClose: () => void }) {
+  const [seconds, setSeconds] = useState(3);
+  const [perStep, setPerStep] = useState(demo.steps.some((s) => s.seconds !== undefined));
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  const abort = useRef<AbortController | null>(null);
+  const total = demo.steps.reduce(
+    (t, s) => t + clampSeconds(perStep && s.seconds !== undefined ? s.seconds : seconds),
+    0,
+  );
+
+  async function start() {
+    setError('');
+    setProgress(0);
+    abort.current = new AbortController();
+    try {
+      const { blob, ext } = await recordVideo(
+        await bakeDemo(demo),
+        demo.steps,
+        { defaultSeconds: seconds, perStep },
+        setProgress,
+        abort.current.signal,
+      );
+      const url = URL.createObjectURL(blob);
+      Object.assign(document.createElement('a'), {
+        href: url,
+        download: `${slugify(demo.title)}.${ext}`,
+      }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      onClose();
+    } catch (e) {
+      setError((e as Error).message);
+      setProgress(null);
+    }
+  }
+
+  return (
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Export video">
+      <div class="dialog">
+        <h2>Export video</h2>
+        <label class="field">
+          <span>Seconds per slide</span>
+          <input
+            type="number"
+            class="num"
+            min={0.5}
+            max={60}
+            step={0.5}
+            value={seconds}
+            disabled={progress !== null}
+            onInput={(e) => setSeconds(clampSeconds(Number(e.currentTarget.value)))}
+          />
+        </label>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            checked={perStep}
+            disabled={progress !== null}
+            onChange={(e) => setPerStep(e.currentTarget.checked)}
+          />
+          Use each step's own timer where set (step panel → Video)
+        </label>
+        <p class="muted">
+          {demo.steps.length} slides · about {Math.round(total)} s. The video records in real time,
+          so keep this tab open and visible until it finishes.
+        </p>
+        {progress !== null && (
+          <div
+            class="bar"
+            role="progressbar"
+            aria-valuenow={Math.round(progress * 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div style={{ width: `${progress * 100}%` }} />
+          </div>
+        )}
+        {error && <p class="error-text">{error}</p>}
+        <div class="row gap end">
+          <button
+            type="button"
+            class="btn"
+            onClick={() => (progress !== null ? abort.current?.abort() : onClose())}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            disabled={progress !== null}
+            onClick={start}
+          >
+            {progress === null ? 'Record video' : `Recording… ${Math.round(progress * 100)}%`}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
