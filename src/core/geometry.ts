@@ -1,0 +1,49 @@
+import type { Point, Rect } from './types';
+
+export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+export const clamp01 = (n: number) => clamp(n, 0, 1);
+
+/** Normalizes a rectangle drawn in any direction and keeps it inside the image. */
+export function normalizeRect(a: Point, b: Point): Rect {
+  const x1 = clamp01(Math.min(a.x, b.x));
+  const y1 = clamp01(Math.min(a.y, b.y));
+  const x2 = clamp01(Math.max(a.x, b.x));
+  const y2 = clamp01(Math.max(a.y, b.y));
+  return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+}
+
+/** Converts a fractional rect to whole pixels that cover it completely. */
+// Epsilon keeps float noise like 150.00000000000003 from adding a pixel.
+const ceil = (n: number) => Math.ceil(n - 1e-9);
+const floor = (n: number) => Math.floor(n + 1e-9);
+
+export function rectToPixels(r: Rect, width: number, height: number) {
+  const x = floor(r.x * width);
+  const y = floor(r.y * height);
+  return {
+    x,
+    y,
+    w: Math.min(width, ceil((r.x + r.w) * width)) - x,
+    h: Math.min(height, ceil((r.y + r.h) * height)) - y,
+  };
+}
+
+/**
+ * Pixel block size used to redact a region. Blocks at least half the region's height
+ * (and never under 12px) leave no readable text, unlike a light blur.
+ */
+export function redactionBlockSize(regionHeightPx: number) {
+  return Math.max(12, Math.round(regionHeightPx / 2));
+}
+
+export type Placement = 'above' | 'below' | 'center';
+
+/** Where the tooltip sits relative to the hotspot: below unless the hotspot is low on screen. */
+export function tooltipPlacement(click: Point | null): Placement {
+  if (!click) return 'center';
+  return click.y > 0.6 ? 'above' : 'below';
+}
+
+export const ZOOM_MIN = 1;
+export const ZOOM_MAX = 3;
+export const clampZoom = (z: number) => clamp(Number.isFinite(z) ? z : 1, ZOOM_MIN, ZOOM_MAX);

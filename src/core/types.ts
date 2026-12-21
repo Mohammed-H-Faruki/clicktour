@@ -1,0 +1,75 @@
+/** A point as fractions (0..1) of the screenshot's width and height. */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** A rectangle as fractions (0..1) of the screenshot's width and height. */
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface Step {
+  id: string;
+  /** Screenshot as a data URL. Kept unredacted locally; blurs are burned in on export. */
+  image: string;
+  /** Screenshot size in pixels. */
+  width: number;
+  height: number;
+  /** Where the viewer clicks to continue. `null` means "no hotspot, use Next". */
+  click: Point | null;
+  /** Bounding box of the clicked element, if known. */
+  target: Rect | null;
+  tooltip: string;
+  /** 1 = no zoom. Zoom is centered on the hotspot. */
+  zoom: number;
+  /** Regions to redact. */
+  blurs: Rect[];
+  url: string;
+  pageTitle: string;
+  createdAt: number;
+}
+
+export interface Demo {
+  id: string;
+  title: string;
+  /** Hotspot and button color, any CSS color. */
+  accent: string;
+  createdAt: number;
+  updatedAt: number;
+  steps: Step[];
+}
+
+/** What a recorded click looks like when it reaches the background worker. */
+export interface Capture {
+  image: string;
+  width: number;
+  height: number;
+  clientX: number;
+  clientY: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  targetRect: { left: number; top: number; width: number; height: number } | null;
+  label: string;
+  url: string;
+  pageTitle: string;
+}
+
+/** The minimal, already-redacted shape the player needs. This is what ships in exports. */
+export interface PlayerStep {
+  image: string;
+  width: number;
+  height: number;
+  click: Point | null;
+  tooltip: string;
+  zoom: number;
+}
+
+export interface PlayerDemo {
+  title: string;
+  accent: string;
+  steps: PlayerStep[];
+}
