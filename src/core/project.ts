@@ -55,6 +55,7 @@ function step(v: unknown, i: number): Step {
     url: str(v.url, 2000),
     pageTitle: str(v.pageTitle, 300),
     createdAt: typeof v.createdAt === 'number' ? v.createdAt : 0,
+    suggestedBlurs: Array.isArray(v.suggestedBlurs) ? v.suggestedBlurs.map(rect) : [],
   };
 }
 

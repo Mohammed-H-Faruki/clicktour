@@ -1,6 +1,7 @@
 // Injected only into the tab being recorded, only while recording. Reads click positions and
 // element labels; never reads what the user types into fields.
 import { offsetIntoParent } from '../core/model';
+import { findPii } from '../core/pii';
 import { isFormField } from '../core/settings';
 import { labelFor, tooltipFor } from './labels';
 import type { ClickMessage, Message } from './messages';
@@ -20,6 +21,30 @@ const send = (m: Message) => chrome.runtime.sendMessage(m).catch(() => {});
 function keyFor(el: Element, r: DOMRect) {
   const id = el.id || el.getAttribute('name') || '';
   return `${el.tagName}#${id}@${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}`;
+}
+
+/** Boxes of visible text (and field values) that look like emails or phone numbers. */
+function piiBoxes() {
+  const boxes: { left: number; top: number; width: number; height: number }[] = [];
+  const visible = (r: DOMRect) =>
+    r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  const add = (r: DOMRect) => {
+    if (visible(r) && boxes.length < 50)
+      boxes.push({ left: r.left - 3, top: r.top - 2, width: r.width + 6, height: r.height + 4 });
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    for (const [s, e] of findPii(n.textContent ?? '')) {
+      const range = document.createRange();
+      range.setStart(n, s);
+      range.setEnd(n, e);
+      for (const r of range.getClientRects()) add(r);
+    }
+  }
+  for (const f of document.querySelectorAll<HTMLInputElement>('input:not([type=password])')) {
+    if (findPii(f.value).length) add(f.getBoundingClientRect());
+  }
+  return boxes;
 }
 
 const isTop = window.top === window;
@@ -70,6 +95,7 @@ if (!window.__clicktour) {
       targetRect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null,
       label: target ? labelFor(target) : '',
       tooltip: target ? tooltipFor(target) : undefined,
+      pii: isTop ? piiBoxes() : [],
       url: location.href,
       pageTitle: (window.top === window ? document : null)?.title ?? '',
       layoutChangedAt,

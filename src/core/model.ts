@@ -45,6 +45,12 @@ export function stepFromCapture(c: Capture, now = Date.now()): Step {
     pageTitle: c.pageTitle,
     createdAt: now,
     targetKey: c.targetKey,
+    suggestedBlurs: (c.pii ?? []).map((p) => ({
+      x: clamp01(p.left / vw),
+      y: clamp01(p.top / vh),
+      w: clamp01(p.width / vw),
+      h: clamp01(p.height / vh),
+    })),
   };
 }
 

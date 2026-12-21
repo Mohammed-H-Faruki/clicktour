@@ -216,6 +216,38 @@ export function Editor({ id }: { id: string }) {
             </div>
           </div>
 
+          {!!step.suggestedBlurs?.length && (
+            <div class="suggest" role="status">
+              <b>Blur sensitive info?</b>
+              This screenshot seems to show{' '}
+              {step.suggestedBlurs.length === 1
+                ? 'an email or phone number'
+                : `${step.suggestedBlurs.length} emails or phone numbers`}
+              .
+              <div class="row">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  onClick={() =>
+                    patchStep({
+                      blurs: [...step.blurs, ...(step.suggestedBlurs ?? [])],
+                      suggestedBlurs: [],
+                    })
+                  }
+                >
+                  Blur them
+                </button>
+                <button
+                  type="button"
+                  class="link"
+                  onClick={() => patchStep({ suggestedBlurs: [] })}
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
+
           <label class="field">
             <span>Tooltip</span>
             <textarea

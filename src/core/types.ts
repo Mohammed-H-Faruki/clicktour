@@ -32,6 +32,8 @@ export interface Step {
   pageTitle: string;
   createdAt: number;
   targetKey?: string;
+  /** Likely emails/phone numbers the editor offers to blur. Cleared once accepted or dismissed. */
+  suggestedBlurs?: Rect[];
 }
 
 export interface Demo {
@@ -59,6 +61,8 @@ export interface Capture {
   pageTitle: string;
   /** Identifies the clicked element (tag, id/name, position) to spot repeated clicks. */
   targetKey?: string;
+  /** Boxes (viewport px) of text that looks like an email or phone number. */
+  pii?: { left: number; top: number; width: number; height: number }[];
   /** Overrides the default "Click “label”" tooltip, e.g. "Choose stage: Qualified". */
   tooltip?: string;
 }

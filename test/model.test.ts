@@ -173,3 +173,11 @@ describe('tooltip override', () => {
     );
   });
 });
+
+describe('PII suggestions', () => {
+  it('turns detected text boxes into suggested blurs as fractions', () => {
+    const s = stepFromCapture(capture({ pii: [{ left: 128, top: 80, width: 256, height: 40 }] }));
+    expect(s.suggestedBlurs).toEqual([{ x: 0.1, y: 0.1, w: 0.2, h: 0.05 }]);
+    expect(stepFromCapture(capture()).suggestedBlurs).toEqual([]);
+  });
+});
