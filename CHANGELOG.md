@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-21
+
+### Added
+
+- **Dark mode** for the editor, library and popup. Follows your system by default; switch with the ☾/☀ button in the editor or System / Light / Dark in popup settings.
+- **Merge repeated clicks** setting (on by default). Turn it off to keep a second click on the same element as its own step.
+- **Apply to all** for showing or hiding the dot.
+
+### Changed
+
+- The tool menu has three buttons: **Hotspot**, **Blur** and **Draw**. Draw opens Box, Circle, Text and Freehand. The separate Move tool is gone; drag any drawing or blur to move it while Blur or Draw is selected.
+
 ## [0.2.1] - 2026-12-21
 
 ### Added
@@ -56,6 +68,7 @@ Fixes from a real recording on the Pipewise sandbox.
 - Unit tests, a Playwright end-to-end script, and CI for lint, tests, build and release zips.
 
 [Unreleased]: https://github.com/Mohammed-H-Faruki/clicktour/compare/v0.1.0...HEAD
+[0.2.2]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.1.1
