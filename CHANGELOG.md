@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-21
+
+### Added
+
+- Drag boxes, circles, text labels, freehand drawings and blur areas to move them. Works with any drawing tool, or use the new **✥ Move** tool. They stay inside the screenshot.
+- **Apply to all** for dot size.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
@@ -49,6 +56,7 @@ Fixes from a real recording on the Pipewise sandbox.
 - Unit tests, a Playwright end-to-end script, and CI for lint, tests, build and release zips.
 
 [Unreleased]: https://github.com/Mohammed-H-Faruki/clicktour/compare/v0.1.0...HEAD
+[0.2.1]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.1.0
