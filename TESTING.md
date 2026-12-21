@@ -42,12 +42,20 @@ It covers the cases a recorder has to handle:
 
 Its animations are all 200 ms or shorter, so screenshots taken after a click aren't caught mid-transition. Record at 1280×720.
 
+## v0.2.0 checks (automated, Chromium for Testing 161, headless)
+
+Recorded Pipewise with the real extension, then through the editor: drew a box, a text label and a freehand line, set a slide transition and a 50 px dot, duplicated the step, exported HTML and video, and ran Check for updates against GitHub. No page errors. The exported WebM (1280×720) was played back and a frame checked: drawings, dot and tooltip all render.
+
+**Not covered:** this Chromium build has no H.264 decoder, so the **MP4** output was only checked to be non-empty, not played. Play an MP4 export from real Chrome before launch.
+
 ## Manual checklist
 
 > **Not yet run by a human. Run this before launch** and tick each line in a pull request.
 
 - [ ] Real Chrome stable (not Chromium for Testing), installed from the release zip with Load unpacked
 - [ ] Full Pipewise run: Dashboard → Deals → New deal → Save → open the card → blur email and phone → export, and the exported file contains neither
+- [ ] Export video in real Chrome: MP4 plays in a normal video player, per-slide timers and transitions look right
+- [ ] Update flow: install an older zip, Check for updates, unzip the new one over it, Reload Clicktour, demos still there
 - [ ] Multi-page flow on one site (full page loads between clicks)
 - [ ] Cross-origin navigation mid-recording (for example from a marketing site to an app subdomain)
 - [ ] Single-page app (for example a React or Vue app with client-side routing)
