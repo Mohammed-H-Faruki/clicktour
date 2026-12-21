@@ -1,6 +1,7 @@
 // Renders a demo to a video in the browser: draws each slide on a canvas and records it with
 // MediaRecorder in real time. Nothing is uploaded.
-import { clampDot, tooltipPlacement } from '../../core/geometry';
+import { clampDot } from '../../core/geometry';
+import { clampOpacity, placementFor } from '../../core/tooltip';
 import type { PlayerDemo, PlayerStep } from '../../core/types';
 import { easeOut, frameAt, type VideoTiming, videoTimeline } from '../../core/video';
 
@@ -92,17 +93,25 @@ function drawOverlay(
   const lh = 22 * u;
   const bw = Math.max(...lines.map((l) => ctx.measureText(l).width)) + pad * 2;
   const bh = lines.length * lh + pad * 2;
-  const place = tooltipPlacement(c);
-  const ax = (c?.x ?? 0.5) * W;
+  // Same placement rules as the player.
+  const place = placementFor(s);
+  const cx = c?.x ?? 0.5;
+  const cy = c?.y ?? 0.5;
   const gap = ((s.hideDot ? 0 : clampDot(s.dotSize)) / 2 + 12) * u;
-  const x = Math.min(Math.max(ax - bw * (c?.x ?? 0.5), 8 * u), W - bw - 8 * u);
-  const y =
-    place === 'below' && c
-      ? c.y * H + gap
-      : place === 'above' && c
-        ? c.y * H - gap - bh
-        : H - bh - 16 * u;
-  ctx.fillStyle = '#0f1222';
+  let x = cx * W - bw * cx;
+  let y = H - bh - 16 * u;
+  if (place === 'below') y = cy * H + gap;
+  else if (place === 'above') y = cy * H - gap - bh;
+  else if (place === 'right' || place === 'left') {
+    x = place === 'right' ? cx * W + gap : cx * W - gap - bw;
+    y = cy * H - bh * cy;
+  } else if (place === 'custom' && s.tipAt) {
+    x = s.tipAt.x * W - bw * s.tipAt.x;
+    y = s.tipAt.y * H - bh * s.tipAt.y;
+  } else if (place === 'center') x = (W - bw) / 2;
+  x = Math.min(Math.max(x, 8 * u), W - bw - 8 * u);
+  y = Math.min(Math.max(y, 8 * u), H - bh - 8 * u);
+  ctx.fillStyle = `rgba(15, 18, 34, ${clampOpacity(s.tipOpacity)})`;
   ctx.shadowColor = 'rgba(15,18,34,.45)';
   ctx.shadowBlur = 24 * u;
   ctx.beginPath();
