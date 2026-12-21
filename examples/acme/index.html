@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme Analytics</title>
+<!-- A fictional app used to record Clicktour's own demo. Not a real product. -->
+<style>
+  :root { --brand: #0ea5a4; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); }
+  * { box-sizing: border-box; }
+  body { margin: 0; display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; background: #f8fafc; }
+  nav { background: #0f172a; color: #cbd5e1; padding: 20px 14px; display: grid; align-content: start; gap: 4px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 16px; margin: 0 8px 22px; }
+  .logo i { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #2dd4bf, #0ea5a4); }
+  nav a { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 8px; color: inherit; text-decoration: none; }
+  nav a.on, nav a:hover { background: #1e293b; color: #fff; }
+  main { padding: 28px 34px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  h1 { margin: 0; font-size: 24px; }
+  .sub { color: var(--muted); margin: 2px 0 0; }
+  button { font: inherit; cursor: pointer; }
+  .primary { background: var(--brand); color: #fff; border: 0; padding: 10px 16px; border-radius: 10px; font-weight: 600; box-shadow: 0 6px 16px -8px var(--brand); }
+  .ghost { background: #fff; border: 1px solid var(--line); padding: 9px 14px; border-radius: 10px; font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .kpi b { display: block; font-size: 26px; margin-top: 4px; }
+  .kpi span { color: var(--muted); font-size: 13px; }
+  .up { color: #059669; font-size: 12px; font-weight: 600; }
+  .chart { height: 240px; display: flex; align-items: flex-end; gap: 10px; padding-top: 18px; }
+  .chart div { flex: 1; border-radius: 6px 6px 0 0; background: linear-gradient(#5eead4, #0ea5a4); }
+  .row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  .list div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .list div:last-child { border: 0; }
+  .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: none; place-items: center; }
+  .backdrop.open { display: grid; }
+  .modal { width: 440px; background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.4); }
+  .modal h2 { margin: 0 0 14px; font-size: 19px; }
+  label { display: grid; gap: 6px; margin-bottom: 14px; font-weight: 600; font-size: 13px; }
+  input, select { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .opts { display: flex; gap: 8px; margin-bottom: 18px; }
+  .opts button { flex: 1; padding: 9px; border: 1px solid var(--line); background: #fff; border-radius: 10px; }
+  .opts button.sel { border-color: var(--brand); background: #f0fdfa; color: #0f766e; font-weight: 600; }
+  .modal footer { display: flex; justify-content: flex-end; gap: 8px; }
+  .toast { position: fixed; right: 24px; bottom: 24px; background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 12px; display: none; }
+  .toast.show { display: block; }
+  .owner { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><i></i>Acme Analytics</div>
+  <a class="on" href="#">▦ Dashboard</a>
+  <a href="#">◷ Reports</a>
+  <a href="#">◎ Audiences</a>
+  <a href="#">⚙ Settings</a>
+</nav>
+<main>
+  <header>
+    <div><h1>Dashboard</h1><p class="sub">Last 30 days · <span class="owner">jane.cooper@acme.test</span></p></div>
+    <div><button class="ghost">Share</button> <button class="primary" id="new">+ New report</button></div>
+  </header>
+  <section class="kpis">
+    <div class="card kpi"><span>Visitors</span><b>48,210</b><span class="up">▲ 12.4%</span></div>
+    <div class="card kpi"><span>Signups</span><b>3,982</b><span class="up">▲ 8.1%</span></div>
+    <div class="card kpi"><span>Conversion</span><b>8.26%</b><span class="up">▲ 0.9%</span></div>
+    <div class="card kpi"><span>Revenue</span><b>$92,400</b><span class="up">▲ 15.2%</span></div>
+  </section>
+  <section class="row">
+    <div class="card"><b>Weekly signups</b><div class="chart">
+      <div style="height:38%"></div><div style="height:52%"></div><div style="height:45%"></div><div style="height:61%"></div><div style="height:58%"></div><div style="height:72%"></div><div style="height:69%"></div><div style="height:84%"></div><div style="height:78%"></div><div style="height:92%"></div>
+    </div></div>
+    <div class="card list"><b>Top sources</b>
+      <div><span>Google</span><span>41%</span></div><div><span>Newsletter</span><span>22%</span></div><div><span>Twitter / X</span><span>17%</span></div><div><span>Product Hunt</span><span>11%</span></div><div><span>Other</span><span>9%</span></div>
+    </div>
+  </section>
+</main>
+<div class="backdrop" id="backdrop">
+  <div class="modal" role="dialog" aria-label="New report">
+    <h2>New report</h2>
+    <label>Report name <input id="name" placeholder="e.g. Q3 growth review"></label>
+    <label>Metric
+      <select><option>Signups</option><option>Visitors</option><option>Revenue</option></select>
+    </label>
+    <div class="opts" role="group" aria-label="Chart type">
+      <button type="button" class="sel">Line</button><button type="button">Bar</button><button type="button">Table</button>
+    </div>
+    <footer><button class="ghost" id="cancel">Cancel</button><button class="primary" id="create">Create report</button></footer>
+  </div>
+</div>
+<div class="toast" id="toast">✓ Report “Q3 growth review” created</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  $('new').onclick = () => { $('backdrop').classList.add('open'); };
+  $('cancel').onclick = () => $('backdrop').classList.remove('open');
+  document.querySelectorAll('.opts button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('.opts button').forEach((x) => x.classList.toggle('sel', x === b));
+  });
+  $('create').onclick = () => {
+    $('backdrop').classList.remove('open');
+    $('toast').classList.add('show');
+  };
+</script>
+</body>
+</html>
