@@ -10,6 +10,8 @@ export type Message =
   | ClickMessage
   /** The page changed (DOM, scroll, resize): the background should refresh its screenshot. */
   | { type: 'ct:dirty' }
+  /** A native popup (e.g. an open <select>) is showing: pause screenshots until it closes. */
+  | { type: 'ct:hold'; on: boolean }
   | { type: 'ct:start'; tabId: number }
   | { type: 'ct:stop'; discard?: boolean }
   | { type: 'ct:status' }

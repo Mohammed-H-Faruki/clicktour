@@ -23,6 +23,7 @@ let frame: Frame | null = null;
 let lastCaptureAt = 0;
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 let queue: Promise<unknown> = Promise.resolve();
+let heldUntil = 0; // no screenshots while a native dropdown is open (with a safety timeout)
 
 /** Runs tasks one at a time so captures and step writes never interleave. */
 function enqueue<T>(task: () => Promise<T>): Promise<T> {
@@ -49,6 +50,7 @@ async function captureNow(state: RecordingState): Promise<Frame | null> {
   try {
     const tab = await chrome.tabs.get(state.tabId);
     if (!tab.active) return null; // never screenshot a different tab
+    if (Date.now() < heldUntil) return null;
     const takenAt = Date.now();
     lastCaptureAt = takenAt;
     const image = await chrome.tabs.captureVisibleTab(tab.windowId, {
@@ -138,6 +140,10 @@ async function addStep(msg: Extract<Message, { type: 'ct:click' }>) {
 
 chrome.runtime.onMessage.addListener((msg: Message, sender, reply) => {
   switch (msg.type) {
+    case 'ct:hold':
+      heldUntil = msg.on ? Date.now() + 15_000 : 0;
+      if (!msg.on) scheduleRefresh(150);
+      return false;
     case 'ct:click':
     case 'ct:dirty':
       getState().then((s) => {

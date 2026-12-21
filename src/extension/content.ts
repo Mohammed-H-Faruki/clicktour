@@ -82,6 +82,20 @@ if (!window.__clicktour) {
           )
         : false,
     };
+    if (target instanceof HTMLSelectElement) {
+      // The native list may cover the page: hold screenshots, and record the click once a
+      // choice is made so the tooltip names the chosen option.
+      send({ type: 'ct:hold', on: true });
+      const done = () => {
+        target.removeEventListener('change', done);
+        target.removeEventListener('blur', done);
+        send({ type: 'ct:hold', on: false });
+        deliver({ ...msg, tooltip: tooltipFor(target) });
+      };
+      target.addEventListener('change', done);
+      target.addEventListener('blur', done);
+      return;
+    }
     deliver(msg);
   };
 
