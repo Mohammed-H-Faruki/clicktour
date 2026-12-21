@@ -3,7 +3,7 @@ import { moveStep, removeStep, updateStep } from '../../core/model';
 import type { Demo, Step } from '../../core/types';
 import { mountPlayer } from '../../player/player';
 import { loadDemo, saveDemo } from '../storage';
-import { bakeDemo, embedCode, exportHtml } from './exporter';
+import { bakeDemo, embedCode, exportHtml, exportProject } from './exporter';
 import { StepCanvas, type Tool } from './StepCanvas';
 
 type Toast = { text: string; undo?: () => void } | null;
@@ -124,6 +124,16 @@ export function Editor({ id }: { id: string }) {
             onClick={() => setPreview(true)}
           >
             ▶ Preview
+          </button>
+          <button
+            type="button"
+            class="btn"
+            title="Editable backup (.clicktour.json). Contains unredacted screenshots."
+            onClick={() =>
+              setToast({ text: `Saved ${exportProject(demo)}. Import it from Your demos.` })
+            }
+          >
+            Save project
           </button>
           <button type="button" class="btn" disabled={!steps.length || !!busy} onClick={copyEmbed}>
             Copy embed code

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
+import { parseProject } from '../../core/project';
 import type { Demo } from '../../core/types';
-import { deleteDemo, listDemos } from '../storage';
+import { deleteDemo, listDemos, saveDemo } from '../storage';
 
 const date = (t: number) =>
   new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -12,6 +13,19 @@ export function Library() {
     document.title = 'Your demos · Clicktour';
     listDemos().then(setDemos);
   }, []);
+
+  async function importFile(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      const demo = await saveDemo(parseProject(await file.text()));
+      location.hash = demo.id;
+    } catch (err) {
+      alert((err as Error).message);
+    }
+  }
 
   async function remove(d: Demo) {
     if (!confirm(`Delete “${d.title}”? This cannot be undone.`)) return;
@@ -27,6 +41,10 @@ export function Library() {
           Clicktour
         </div>
         <span class="chip">Stored only in this browser</span>
+        <label class="btn">
+          Import project
+          <input type="file" accept=".json,application/json" hidden onChange={importFile} />
+        </label>
       </header>
       <main class="library-main">
         <h1>Your demos</h1>

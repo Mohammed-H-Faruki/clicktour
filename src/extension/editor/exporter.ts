@@ -1,4 +1,5 @@
 import { buildStandaloneHtml, embedSnippet, slugify, toPlayerDemo } from '../../core/export';
+import { serializeProject } from '../../core/project';
 import type { Demo, PlayerDemo } from '../../core/types';
 import { bakeStep } from './bake';
 
@@ -10,10 +11,16 @@ export async function bakeDemo(demo: Demo): Promise<PlayerDemo> {
 export async function exportHtml(demo: Demo): Promise<string> {
   const playerJs = await (await fetch(chrome.runtime.getURL('player.js'))).text();
   const html = buildStandaloneHtml(await bakeDemo(demo), playerJs);
-  const name = `${slugify(demo.title)}.html`;
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  a.click();
+  return download(`${slugify(demo.title)}.html`, html, 'text/html');
+}
+
+/** Editable backup. Unlike the HTML export it keeps unredacted screenshots, so share it with care. */
+export const exportProject = (demo: Demo) =>
+  download(`${slugify(demo.title)}.clicktour.json`, serializeProject(demo), 'application/json');
+
+function download(name: string, text: string, type: string): string {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return name;
 }
