@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Added
+
+- **Video export**: render a demo to MP4 (or WebM) in the browser, with one length for every slide or a timer per slide.
+- **Drawing tools**: boxes, circles, text labels and freehand lines on any step, burned into exported images and video.
+- **Transitions** per step: fade, slide, zoom or none, with adjustable length and "Apply to all".
+- **Duplicate step**.
+- **Hotspot size** slider, and **Hide the dot** to keep only the tooltip pointing at the spot.
+- **Canvas zoom** in the editor: zoom in, zoom out, fit.
+- **Settings** in the popup (⚙): Collapse form fields, plus **Check for updates** from GitHub releases with step-by-step update instructions and a Reload button. The check only runs when you click it.
+
+### Fixed
+
+- Video export falls back to WebM when the browser has no working MP4 encoder.
+
 ## [0.1.1] - 2026-12-21
 
 Fixes from a real recording on the Pipewise sandbox.
@@ -33,5 +49,6 @@ Fixes from a real recording on the Pipewise sandbox.
 - Unit tests, a Playwright end-to-end script, and CI for lint, tests, build and release zips.
 
 [Unreleased]: https://github.com/Mohammed-H-Faruki/clicktour/compare/v0.1.0...HEAD
+[0.2.0]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.1.0

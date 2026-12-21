@@ -1,6 +1,6 @@
 {
   "name": "clicktour",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Free, open-source Arcade alternative. Record interactive product demos, export one HTML file, host anywhere.",
   "license": "MIT",
