@@ -32,13 +32,13 @@ Run manual tests against **[Pipewise](https://mohammed-h-faruki.github.io/clickt
 
 It covers the cases a recorder has to handle:
 
-| Flow | What it checks |
-|---|---|
-| Sidebar: Dashboard → Deals → Settings | Hash-based SPA navigation (no page loads) |
+| Flow                                             | What it checks                                            |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| Sidebar: Dashboard → Deals → Settings            | Hash-based SPA navigation (no page loads)                 |
 | Deals → **+ New deal** → fill in → **Save deal** | Modal, typing, select field, toast, new card on the board |
-| Deal card → deal detail | Contact email and phone to blur (`.pii`) |
-| Detail → **Move to next stage** | In-page state change between steps |
-| Settings → Profile / Team / Billing tabs | Tabs, form fields with a fake email |
+| Deal card → deal detail                          | Contact email and phone to blur (`.pii`)                  |
+| Detail → **Move to next stage**                  | In-page state change between steps                        |
+| Settings → Profile / Team / Billing tabs         | Tabs, form fields with a fake email                       |
 
 Its animations are all 200 ms or shorter, so screenshots taken after a click aren't caught mid-transition. Record at 1280×720.
 
