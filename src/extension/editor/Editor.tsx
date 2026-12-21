@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { moveStep, removeStep, updateStep } from '../../core/model';
+import { duplicateStep, moveStep, removeStep, updateStep } from '../../core/model';
 import type { Demo, Step } from '../../core/types';
 import { mountPlayer } from '../../player/player';
 import { loadDemo, saveDemo } from '../storage';
@@ -77,6 +77,14 @@ export function Editor({ id }: { id: string }) {
   function reorder(from: number, to: number) {
     set({ steps: moveStep(steps, from, to) });
     setSelected(to);
+  }
+
+  function duplicate() {
+    if (!step) return;
+    const out = duplicateStep(steps, step.id);
+    set({ steps: out.steps });
+    setSelected(out.index);
+    setToast({ text: `Step duplicated as step ${out.index + 1}` });
   }
 
   function deleteStep() {
@@ -415,9 +423,14 @@ export function Editor({ id }: { id: string }) {
             </div>
           )}
 
-          <button type="button" class="btn btn-danger" onClick={deleteStep}>
-            Delete step
-          </button>
+          <div class="step-actions">
+            <button type="button" class="btn" onClick={duplicate}>
+              ⧉ Duplicate step
+            </button>
+            <button type="button" class="btn btn-danger" onClick={deleteStep}>
+              Delete step
+            </button>
+          </div>
         </aside>
       )}
 

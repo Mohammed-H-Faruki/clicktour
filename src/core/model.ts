@@ -108,3 +108,14 @@ export function isRepeatClick(
   if (prev.image === next.image) return true;
   return !!next.targetKey && prev.targetKey === next.targetKey && prev.url === next.url;
 }
+
+/** Inserts a copy of the step right after it, with its own id. Returns the new list and copy index. */
+export function duplicateStep(
+  steps: readonly Step[],
+  id: string,
+): { steps: Step[]; index: number } {
+  const i = steps.findIndex((s) => s.id === id);
+  if (i < 0) return { steps: steps.slice(), index: -1 };
+  const copy: Step = structuredClone({ ...steps[i], id: newId(), createdAt: Date.now() });
+  return { steps: [...steps.slice(0, i + 1), copy, ...steps.slice(i + 1)], index: i + 1 };
+}

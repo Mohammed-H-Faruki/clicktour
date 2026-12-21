@@ -3,6 +3,7 @@ import {
   cleanLabel,
   createDemo,
   defaultTooltip,
+  duplicateStep,
   isFrameFresh,
   isRepeatClick,
   isUsableRect,
@@ -179,5 +180,24 @@ describe('PII suggestions', () => {
     const s = stepFromCapture(capture({ pii: [{ left: 128, top: 80, width: 256, height: 40 }] }));
     expect(s.suggestedBlurs).toEqual([{ x: 0.1, y: 0.1, w: 0.2, h: 0.05 }]);
     expect(stepFromCapture(capture()).suggestedBlurs).toEqual([]);
+  });
+});
+
+describe('duplicateStep', () => {
+  it('inserts an independent copy right after the original', () => {
+    const steps = ['a', 'b'].map((id) => ({ ...stepFromCapture(capture()), id }));
+    steps[0].blurs.push({ x: 0, y: 0, w: 0.1, h: 0.1 });
+    const { steps: out, index } = duplicateStep(steps, 'a');
+    expect(index).toBe(1);
+    expect(out.map((s) => s.id).slice(0, 1)).toEqual(['a']);
+    expect(out[2].id).toBe('b');
+    expect(out[1].id).not.toBe('a');
+    expect(out[1].tooltip).toBe(steps[0].tooltip);
+    out[1].blurs.push({ x: 0.5, y: 0.5, w: 0.1, h: 0.1 });
+    expect(steps[0].blurs).toHaveLength(1);
+  });
+
+  it('does nothing for an unknown id', () => {
+    expect(duplicateStep([], 'x')).toEqual({ steps: [], index: -1 });
   });
 });
