@@ -875,3 +875,21 @@ html[data-theme="dark"] .theme-toggle .sun {
   border: 0;
   min-inline-size: 0;
 }
+.stage .tip-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tip-layer .tip-drag {
+  pointer-events: auto;
+  cursor: move;
+  user-select: none;
+  animation: none;
+}
+.tip-layer .tip-drag:hover {
+  outline: 2px dashed color-mix(in srgb, var(--accent) 70%, #fff);
+  outline-offset: 3px;
+}
+.hint-small {
+  font-size: 12px;
+}

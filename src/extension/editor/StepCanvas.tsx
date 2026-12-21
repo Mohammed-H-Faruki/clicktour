@@ -1,8 +1,17 @@
-import { useRef, useState } from 'preact/hooks';
-import { appendPoint, clamp01, clampDot, normalizeRect, zoomViewport } from '../../core/geometry';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import {
+  appendPoint,
+  clamp,
+  clamp01,
+  clampDot,
+  normalizeRect,
+  zoomViewport,
+} from '../../core/geometry';
 import { isUsableRect } from '../../core/model';
 import { type Hit, hitTest, moveAnnotation, moveRect } from '../../core/shapes';
+import { clampOpacity, tipStyle } from '../../core/tooltip';
 import type { Annotation, Point, Rect, Step } from '../../core/types';
+import { injectCss } from '../../player/player';
 
 export type Tool = 'hotspot' | 'blur' | 'rect' | 'ellipse' | 'text' | 'pen';
 
@@ -87,6 +96,43 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
   const [dragging, setDragging] = useState(false);
   const [grab, setGrab] = useState<{ hit: Hit; last: Point } | null>(null);
   const [hovering, setHovering] = useState(false);
+  const [tipDrag, setTipDrag] = useState<{
+    x: number;
+    y: number;
+    left: number;
+    top: number;
+    bw: number;
+    bh: number;
+  } | null>(null);
+  useEffect(() => injectCss(document), []);
+
+  // Dragging the tooltip pins it to a custom spot. tipAt is the point of the box that stays put
+  // (the same fraction of the box as of the stage), so it never leaves the screenshot.
+  function tipDown(e: PointerEvent) {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    const stage = box.current?.getBoundingClientRect();
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    if (!stage) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setTipDrag({
+      x: e.clientX,
+      y: e.clientY,
+      left: (r.left - stage.left) / stage.width,
+      top: (r.top - stage.top) / stage.height,
+      bw: r.width / stage.width,
+      bh: r.height / stage.height,
+    });
+  }
+  function tipMove(e: PointerEvent) {
+    const stage = box.current?.getBoundingClientRect();
+    if (!tipDrag || !stage) return;
+    const left = tipDrag.left + (e.clientX - tipDrag.x) / stage.width;
+    const top = tipDrag.top + (e.clientY - tipDrag.y) / stage.height;
+    const ax = tipDrag.bw < 1 ? clamp(left / (1 - tipDrag.bw), 0, 1) : 0;
+    const ay = tipDrag.bh < 1 ? clamp(top / (1 - tipDrag.bh), 0, 1) : 0;
+    onChange({ tipPos: 'custom', tipAt: { x: ax, y: ay } });
+  }
   const aspect = step.width / step.height;
   // Every tool except the hotspot can grab and drag an existing drawing or blur.
   const findHit = (p: Point) =>
@@ -220,6 +266,37 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
         ))}
         {draft && tool === 'blur' && draftRect && (
           <div class="blur draft" style={rectStyle(draftRect)} />
+        )}
+        {step.tooltip && (
+          <div
+            class="ct tip-layer"
+            style={{ '--ct-dot': `${step.hideDot ? 0 : clampDot(step.dotSize)}px` }}
+          >
+            {(() => {
+              const { placement, style, arrow } = tipStyle(step);
+              return (
+                <div
+                  class={`ct-tip ct-${placement} tip-drag`}
+                  style={{
+                    ...style,
+                    '--ct-arrow': arrow,
+                    '--ct-tip-alpha': `${Math.round(clampOpacity(step.tipOpacity) * 100)}%`,
+                  }}
+                  title="Drag to place the tooltip anywhere"
+                  onPointerDown={tipDown}
+                  onPointerMove={tipMove}
+                  onPointerUp={() => setTipDrag(null)}
+                  onPointerCancel={() => setTipDrag(null)}
+                >
+                  <p class="ct-text">{step.tooltip}</p>
+                  <div class="ct-nav">
+                    <span class="ct-count">Step</span>
+                    <span class="ct-btn ct-btn-primary">Next</span>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
         )}
         {step.click && (
           <div

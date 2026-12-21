@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { slugify } from '../../core/export';
 import { clampDot, cleanTransition } from '../../core/geometry';
 import { duplicateStep, moveStep, removeStep, updateStep } from '../../core/model';
+import { clampOpacity, type TipPos } from '../../core/tooltip';
 import type { Demo, Step, TransitionType } from '../../core/types';
 import { clampSeconds } from '../../core/video';
 import { mountPlayer } from '../../player/player';
@@ -323,6 +324,69 @@ export function Editor({ id }: { id: string }) {
               maxLength={280}
               value={step.tooltip}
               onInput={(e) => patchStep({ tooltip: e.currentTarget.value })}
+            />
+          </label>
+
+          <div class="field">
+            <span class="row">
+              <span>Tooltip position</span>
+              <button
+                type="button"
+                class="link"
+                onClick={() => {
+                  set({
+                    steps: steps.map((s) => ({ ...s, tipPos: step.tipPos, tipAt: step.tipAt })),
+                  });
+                  setToast({ text: 'Tooltip position applied to every step' });
+                }}
+              >
+                Apply to all
+              </button>
+            </span>
+            <select
+              aria-label="Tooltip position"
+              value={step.tipPos === 'custom' && step.tipAt ? 'custom' : (step.tipPos ?? 'auto')}
+              onChange={(e) => patchStep({ tipPos: e.currentTarget.value as TipPos })}
+            >
+              <option value="auto">Auto (beside, never over the button)</option>
+              <option value="above">Above the dot</option>
+              <option value="below">Below the dot</option>
+              <option value="left">Left of the dot</option>
+              <option value="right">Right of the dot</option>
+              <option value="custom" disabled={!step.tipAt}>
+                Where I dragged it
+              </option>
+            </select>
+            <span class="muted hint-small">Or drag the tooltip on the screenshot.</span>
+          </div>
+
+          <label class="field">
+            <span class="row">
+              <span>
+                Tooltip opacity <b>{Math.round(clampOpacity(step.tipOpacity) * 100)}%</b>
+              </span>
+              <button
+                type="button"
+                class="link"
+                onClick={(ev) => {
+                  ev.preventDefault();
+                  const tipOpacity = clampOpacity(step.tipOpacity);
+                  set({ steps: steps.map((s) => ({ ...s, tipOpacity })) });
+                  setToast({
+                    text: `Opacity ${Math.round(tipOpacity * 100)}% applied to every step`,
+                  });
+                }}
+              >
+                Apply to all
+              </button>
+            </span>
+            <input
+              type="range"
+              min={35}
+              max={100}
+              step={5}
+              value={Math.round(clampOpacity(step.tipOpacity) * 100)}
+              onInput={(e) => patchStep({ tipOpacity: Number(e.currentTarget.value) / 100 })}
             />
           </label>
 
