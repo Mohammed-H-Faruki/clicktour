@@ -25,6 +25,8 @@ Record interactive product demos, export one HTML file, host anywhere. No waterm
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the unzipped folder. Pin Clicktour to your toolbar.
 
+**[Try recording a tour on our sandbox →](https://mohammed-h-faruki.github.io/clicktour/sandbox/)** Pipewise is a fictional CRM made for practice: hash-routed screens, a modal form, and fake contact details to blur.
+
 **[▶ Try the live demo, no install](https://mohammed-h-faruki.github.io/clicktour/)**: click through a demo made with Clicktour, right in your browser.
 
 ## Why this exists
