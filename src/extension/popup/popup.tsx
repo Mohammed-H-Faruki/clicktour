@@ -4,6 +4,9 @@ import { DEFAULT_SETTINGS, type Settings } from '../../core/settings';
 import { compareVersions, parseRelease, RELEASES_API, type UpdateInfo } from '../../core/updates';
 import type { Message, RecordingState, StartResult } from '../messages';
 import { loadSettings, saveSettings } from '../storage';
+import { followTheme } from '../theme';
+
+followTheme();
 
 const send = <T,>(m: Message) => chrome.runtime.sendMessage<Message, T>(m);
 const openLibrary = () => chrome.tabs.create({ url: chrome.runtime.getURL('editor.html') });
@@ -55,6 +58,21 @@ function SettingsPanel({
           Skip clicks into inputs; the next step shows the filled-in form.
         </span>
       </label>
+
+      <fieldset class="theme-pick">
+        <legend>Theme</legend>
+        {(['system', 'light', 'dark'] as const).map((t) => (
+          <label key={t}>
+            <input
+              type="radio"
+              name="theme"
+              checked={settings.theme === t}
+              onChange={() => onChange({ ...settings, theme: t })}
+            />
+            {t === 'system' ? 'System' : t === 'light' ? 'Light' : 'Dark'}
+          </label>
+        ))}
+      </fieldset>
 
       <div class="update">
         <div class="row">

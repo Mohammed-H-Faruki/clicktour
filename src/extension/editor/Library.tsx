@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { parseProject } from '../../core/project';
 import type { Demo } from '../../core/types';
 import { deleteDemo, listDemos, saveDemo } from '../storage';
+import { ThemeToggle } from './ThemeToggle';
 
 const date = (t: number) =>
   new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -41,6 +42,7 @@ export function Library() {
           Clicktour
         </div>
         <span class="chip">Stored only in this browser</span>
+        <ThemeToggle />
         <label class="btn">
           Import project
           <input type="file" accept=".json,application/json" hidden onChange={importFile} />

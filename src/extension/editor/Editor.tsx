@@ -8,6 +8,7 @@ import { mountPlayer } from '../../player/player';
 import { loadDemo, saveDemo } from '../storage';
 import { bakeDemo, embedCode, exportHtml, exportProject } from './exporter';
 import { StepCanvas, type Tool } from './StepCanvas';
+import { ThemeToggle } from './ThemeToggle';
 import { recordVideo } from './video';
 
 const TOOLS: [Tool, string][] = [
@@ -138,6 +139,7 @@ export function Editor({ id }: { id: string }) {
         />
         <span class="save-state">{saved ? 'Saved locally' : 'Saving…'}</span>
         <div class="actions">
+          <ThemeToggle />
           <label class="accent" title="Accent color">
             <input
               type="color"

@@ -1,4 +1,9 @@
 :root {
+  color-scheme: light;
+  --surface: #fff;
+  --subtle: #f4f5f9;
+  --subtle-2: #eceef5;
+  --dots: #dcdfea;
   --accent: #6d5efc;
   --accent-ink: #4b3be0;
   --ink: #12142b;
@@ -68,14 +73,14 @@ button {
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 .btn:hover {
-  background: #f6f7fb;
+  background: var(--subtle);
 }
 .btn:disabled {
   opacity: 0.5;
@@ -113,7 +118,7 @@ button {
   cursor: pointer;
 }
 .icon-btn:hover:not(:disabled) {
-  background: #eef0f6;
+  background: var(--subtle-2);
   color: var(--ink);
 }
 .icon-btn:disabled {
@@ -152,7 +157,7 @@ button {
 .card {
   position: relative;
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   overflow: hidden;
   transition:
@@ -166,7 +171,7 @@ button {
 .card-thumb {
   display: block;
   aspect-ratio: 16 / 10;
-  background: #eceef5;
+  background: var(--subtle);
 }
 .card-thumb img {
   width: 100%;
@@ -203,7 +208,7 @@ button {
   padding: 60px 20px;
   border: 2px dashed var(--line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--surface);
 }
 .empty img {
   width: 72px;
@@ -241,7 +246,7 @@ button {
 .title-input:hover,
 .title-input:focus {
   border-color: var(--line);
-  background: #fff;
+  background: var(--surface);
   outline: none;
 }
 .save-state {
@@ -260,7 +265,7 @@ button {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
 }
 .steps {
@@ -302,16 +307,16 @@ button {
   padding: 6px;
   border: 2px solid transparent;
   border-radius: 11px;
-  background: #f6f7fb;
+  background: var(--subtle);
   text-align: left;
   cursor: pointer;
 }
 .step-select:hover {
-  background: #eef0f7;
+  background: var(--subtle);
 }
 .active .step-select {
   border-color: var(--accent);
-  background: #fff;
+  background: var(--surface);
 }
 .step-select img {
   width: 100%;
@@ -350,7 +355,7 @@ button {
   place-items: safe center;
   padding: 28px;
   background:
-    radial-gradient(circle at 1px 1px, #dcdfea 1px, transparent 0) 0 0 / 18px 18px,
+    radial-gradient(circle at 1px 1px, var(--dots) 1px, transparent 0) 0 0 / 18px 18px,
     var(--bg);
 }
 .stage-wrap {
@@ -497,7 +502,7 @@ input[type="range"] {
   grid-template-columns: 1fr 1fr;
   padding: 3px;
   border-radius: 10px;
-  background: #f0f1f6;
+  background: var(--subtle);
 }
 .segmented button {
   padding: 7px;
@@ -509,7 +514,7 @@ input[type="range"] {
   cursor: pointer;
 }
 .segmented button[aria-pressed="true"] {
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   box-shadow: 0 1px 3px rgba(18, 20, 43, 0.15);
 }
@@ -633,7 +638,7 @@ input[type="range"] {
   padding: 4px 10px 4px 4px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 6px 18px -10px rgba(18, 20, 43, 0.4);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -667,7 +672,7 @@ input[type="range"] {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--surface);
 }
 .drawings-list {
   list-style: none;
@@ -721,7 +726,7 @@ input[type="range"] {
   padding: 7px 9px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
 }
 .dialog {
@@ -732,7 +737,7 @@ input[type="range"] {
   width: min(440px, 92vw);
   padding: 22px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45);
 }
 .modal:has(.dialog) {
@@ -756,7 +761,7 @@ input.num {
 .bar {
   height: 8px;
   border-radius: 8px;
-  background: #eef0f6;
+  background: var(--subtle-2);
   overflow: hidden;
 }
 .bar div {
@@ -786,4 +791,51 @@ input.num {
 }
 .field > .row > span {
   text-transform: uppercase;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8e9f3;
+  --muted: #9a9db5;
+  --line: #2b2e45;
+  --bg: #12131f;
+  --panel: #191b2b;
+  --surface: #1e2033;
+  --subtle: #242740;
+  --subtle-2: #2c2f4b;
+  --dots: #2a2d45;
+  --accent-ink: #a99dff;
+}
+html[data-theme="dark"] .chip {
+  background: #173326;
+  color: #7ad7a0;
+}
+html[data-theme="dark"] .suggest {
+  background: #2e2513;
+  border-color: #5a4720;
+  color: #e9cf96;
+}
+html[data-theme="dark"] .suggest b {
+  color: #ffe3a6;
+}
+html[data-theme="dark"] .card:hover {
+  box-shadow: 0 14px 30px -18px #000;
+}
+html[data-theme="dark"] .stage {
+  box-shadow:
+    0 0 0 1px #2b2e45,
+    0 24px 50px -24px #000;
+}
+html[data-theme="dark"] .step-num {
+  background: #3b3f63;
+}
+.theme-toggle {
+  font-size: 16px;
+}
+.theme-toggle .sun,
+html[data-theme="dark"] .theme-toggle .moon {
+  display: none;
+}
+html[data-theme="dark"] .theme-toggle .sun {
+  display: inline;
 }

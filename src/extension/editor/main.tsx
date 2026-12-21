@@ -1,7 +1,10 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { followTheme } from '../theme';
 import { Editor } from './Editor';
 import { Library } from './Library';
+
+followTheme();
 
 const currentId = () => decodeURIComponent(location.hash.slice(1));
 
