@@ -713,3 +713,14 @@ input[type="range"] {
   border-color: var(--accent);
   box-shadow: none;
 }
+.row.gap {
+  gap: 10px;
+}
+.panel select {
+  flex: 1;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   appendPoint,
   clampZoom,
+  cleanTransition,
   normalizeRect,
   rectToPixels,
   redactionBlockSize,
@@ -100,5 +101,13 @@ describe('appendPoint', () => {
       { x: 0.1, y: 0.1 },
       { x: 1, y: 0.2 },
     ]);
+  });
+});
+
+describe('cleanTransition', () => {
+  it('defaults to a short fade and clamps the length', () => {
+    expect(cleanTransition(undefined)).toEqual({ type: 'fade', ms: 350 });
+    expect(cleanTransition({ type: 'zoom', ms: 99999 })).toEqual({ type: 'zoom', ms: 2000 });
+    expect(cleanTransition({ type: 'spin', ms: -5 })).toEqual({ type: 'fade', ms: 0 });
   });
 });

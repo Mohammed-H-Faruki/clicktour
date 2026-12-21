@@ -49,8 +49,14 @@
   user-select: none;
   -webkit-user-drag: none;
 }
-.ct-img.ct-in {
+.ct-in-fade {
   animation: ct-fade 0.35s ease-out;
+}
+.ct-in-slide {
+  animation: ct-slide 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ct-in-zoom {
+  animation: ct-zoom 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ct-hotspot {
   position: absolute;
@@ -223,6 +229,18 @@
 @keyframes ct-fade {
   from {
     opacity: 0;
+  }
+}
+@keyframes ct-slide {
+  from {
+    opacity: 0.4;
+    transform: translateX(6%);
+  }
+}
+@keyframes ct-zoom {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
   }
 }
 @keyframes ct-rise {

@@ -45,6 +45,7 @@ describe('toPlayerDemo', () => {
       'hideDot',
       'image',
       'tooltip',
+      'transition',
       'width',
       'zoom',
     ]);

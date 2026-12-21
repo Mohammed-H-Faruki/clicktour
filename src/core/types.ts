@@ -19,6 +19,14 @@ export type Annotation =
   | { kind: 'text'; x: number; y: number; text: string; color: string; size: number }
   | { kind: 'pen'; points: Point[]; color: string };
 
+export type TransitionType = 'none' | 'fade' | 'slide' | 'zoom';
+
+/** How a step's screenshot appears. `ms` is the animation length. */
+export interface Transition {
+  type: TransitionType;
+  ms: number;
+}
+
 export interface Step {
   id: string;
   /** Screenshot as a data URL. Kept unredacted locally; blurs are burned in on export. */
@@ -46,6 +54,9 @@ export interface Step {
   dotSize?: number;
   /** Keep the tooltip pointing at the spot but don't draw the dot; viewers use Next. */
   hideDot?: boolean;
+  transition?: Transition;
+  /** Seconds this step stays on screen in a video export. Unset = the video's default. */
+  seconds?: number;
 }
 
 export interface Demo {
@@ -89,6 +100,7 @@ export interface PlayerStep {
   zoom: number;
   dotSize?: number;
   hideDot?: boolean;
+  transition?: Transition;
 }
 
 export interface PlayerDemo {

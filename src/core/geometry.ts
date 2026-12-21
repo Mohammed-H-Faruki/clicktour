@@ -65,3 +65,22 @@ export function appendPoint(points: Point[], p: Point, minDistance = 0.002): Poi
 export const DOT_SIZE = 30;
 export const clampDot = (n: unknown) =>
   typeof n === 'number' && Number.isFinite(n) ? clamp(Math.round(n), 12, 72) : DOT_SIZE;
+
+export const DEFAULT_TRANSITION = { type: 'fade', ms: 350 } as const;
+const TRANSITION_TYPES = ['none', 'fade', 'slide', 'zoom'];
+
+/** A valid transition from anything (old projects have none). Length is 0–2000 ms. */
+export function cleanTransition(t: unknown): {
+  type: 'none' | 'fade' | 'slide' | 'zoom';
+  ms: number;
+} {
+  const v = (typeof t === 'object' && t !== null ? t : {}) as Record<string, unknown>;
+  const type = TRANSITION_TYPES.includes(v.type as string)
+    ? (v.type as 'fade')
+    : DEFAULT_TRANSITION.type;
+  const ms =
+    typeof v.ms === 'number' && Number.isFinite(v.ms)
+      ? clamp(Math.round(v.ms), 0, 2000)
+      : DEFAULT_TRANSITION.ms;
+  return { type, ms };
+}

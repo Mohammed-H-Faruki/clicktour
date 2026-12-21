@@ -19,6 +19,7 @@ export function toPlayerDemo(demo: Demo, images: string[]): PlayerDemo {
       zoom: s.zoom,
       dotSize: s.dotSize,
       hideDot: s.hideDot,
+      transition: s.transition,
     })),
   };
 }

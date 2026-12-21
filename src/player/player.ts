@@ -1,4 +1,4 @@
-import { clampDot, tooltipPlacement } from '../core/geometry';
+import { clampDot, cleanTransition, tooltipPlacement } from '../core/geometry';
 import type { PlayerDemo } from '../core/types';
 import css from './player.css';
 
@@ -85,9 +85,11 @@ export function mountPlayer(root: HTMLElement, demo: PlayerDemo): PlayerHandle {
     stage.style.aspectRatio = `${s.width} / ${s.height}`;
     if (img.getAttribute('src') !== s.image) {
       img.src = s.image;
-      img.classList.remove('ct-in');
+      const t = cleanTransition(s.transition);
+      img.className = 'ct-img';
+      img.style.animationDuration = `${t.ms}ms`;
       void img.offsetWidth; // restart the fade-in animation
-      img.classList.add('ct-in');
+      if (t.type !== 'none' && t.ms > 0) img.classList.add(`ct-in-${t.type}`);
     }
     const c = s.click;
     canvas.style.transformOrigin = c ? `${pct(c.x)} ${pct(c.y)}` : '50% 50%';

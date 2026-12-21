@@ -121,3 +121,23 @@ describe('dot size and hidden dot', () => {
     expect($('.ct-count').textContent).toBe('2 / 3');
   });
 });
+
+describe('transitions', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="root"></div>';
+  });
+
+  it('animates each step with its own transition and length', () => {
+    const d = demo();
+    d.steps[0].transition = { type: 'slide', ms: 800 };
+    d.steps[1].transition = { type: 'none', ms: 300 };
+    const p = mountPlayer($('#root'), d);
+    const img = $<HTMLImageElement>('.ct-img');
+    expect(img.className).toBe('ct-img ct-in-slide');
+    expect(img.style.animationDuration).toBe('800ms');
+    p.next();
+    expect(img.className).toBe('ct-img');
+    p.next();
+    expect(img.className).toBe('ct-img ct-in-fade');
+  });
+});

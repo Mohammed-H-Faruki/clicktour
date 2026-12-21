@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { clampDot } from '../../core/geometry';
+import { clampDot, cleanTransition } from '../../core/geometry';
 import { duplicateStep, moveStep, removeStep, updateStep } from '../../core/model';
-import type { Demo, Step } from '../../core/types';
+import type { Demo, Step, TransitionType } from '../../core/types';
 import { mountPlayer } from '../../player/player';
 import { loadDemo, saveDemo } from '../storage';
 import { bakeDemo, embedCode, exportHtml, exportProject } from './exporter';
@@ -413,6 +413,63 @@ export function Editor({ id }: { id: string }) {
               </label>
             </>
           )}
+
+          <div class="field">
+            <span>
+              Transition <b>{cleanTransition(step.transition).ms} ms</b>
+            </span>
+            <div class="row gap">
+              <select
+                aria-label="Transition"
+                value={cleanTransition(step.transition).type}
+                onChange={(e) =>
+                  patchStep({
+                    transition: {
+                      ...cleanTransition(step.transition),
+                      type: e.currentTarget.value as TransitionType,
+                    },
+                  })
+                }
+              >
+                <option value="none">None</option>
+                <option value="fade">Fade</option>
+                <option value="slide">Slide</option>
+                <option value="zoom">Zoom in</option>
+              </select>
+              <button
+                type="button"
+                class="link"
+                onClick={() => {
+                  set({
+                    steps: steps.map((s) => ({
+                      ...s,
+                      transition: cleanTransition(step.transition),
+                    })),
+                  });
+                  setToast({ text: 'Transition applied to every step' });
+                }}
+              >
+                Apply to all
+              </button>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={2000}
+              step={50}
+              aria-label="Transition length in milliseconds"
+              value={cleanTransition(step.transition).ms}
+              disabled={cleanTransition(step.transition).type === 'none'}
+              onInput={(e) =>
+                patchStep({
+                  transition: {
+                    ...cleanTransition(step.transition),
+                    ms: Number(e.currentTarget.value),
+                  },
+                })
+              }
+            />
+          </div>
 
           <label class="field">
             <span>

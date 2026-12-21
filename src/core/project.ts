@@ -1,6 +1,6 @@
 // Editable project files (.clicktour.json): back up a demo or move it to another browser.
 // Imports are untrusted input, so every field is checked before it is stored.
-import { clamp, clamp01, clampDot, clampZoom } from './geometry';
+import { clamp, clamp01, clampDot, clampZoom, cleanTransition } from './geometry';
 import { DEFAULT_ACCENT } from './model';
 import type { Annotation, Demo, Point, Rect, Step } from './types';
 
@@ -86,6 +86,11 @@ function step(v: unknown, i: number): Step {
     suggestedBlurs: Array.isArray(v.suggestedBlurs) ? v.suggestedBlurs.map(rect) : [],
     dotSize: clampDot(v.dotSize),
     hideDot: v.hideDot === true,
+    transition: cleanTransition(v.transition),
+    seconds:
+      typeof v.seconds === 'number' && Number.isFinite(v.seconds)
+        ? clamp(v.seconds, 0.5, 60)
+        : undefined,
     annotations: Array.isArray(v.annotations) ? v.annotations.slice(0, 200).map(annotation) : [],
   };
 }
