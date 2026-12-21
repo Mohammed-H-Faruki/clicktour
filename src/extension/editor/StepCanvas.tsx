@@ -4,7 +4,7 @@ import { isUsableRect } from '../../core/model';
 import { type Hit, hitTest, moveAnnotation, moveRect } from '../../core/shapes';
 import type { Annotation, Point, Rect, Step } from '../../core/types';
 
-export type Tool = 'hotspot' | 'move' | 'blur' | 'rect' | 'ellipse' | 'text' | 'pen';
+export type Tool = 'hotspot' | 'blur' | 'rect' | 'ellipse' | 'text' | 'pen';
 
 interface Props {
   step: Step;
@@ -19,9 +19,8 @@ interface Props {
 
 const HINTS: Record<Tool, string> = {
   hotspot: 'Click or drag on the screenshot to move the hotspot.',
-  move: 'Drag a box, circle, label, drawing or blur to move it.',
-  blur: 'Drag over anything sensitive. It is pixelated in the exported file.',
-  rect: 'Drag to draw a box.',
+  blur: 'Drag over anything sensitive to pixelate it. Drag an existing blur to move it.',
+  rect: 'Drag to draw a box. Drag an existing drawing to move it.',
   ellipse: 'Drag to draw a circle or ellipse.',
   text: 'Click where the label should go, then edit its text in the panel.',
   pen: 'Hold and drag to draw freely.',
@@ -110,7 +109,6 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
     const p = toPoint(e);
     const hit = findHit(p);
     if (hit) setGrab({ hit, last: p });
-    else if (tool === 'move') return;
     else if (tool === 'hotspot') {
       setDragging(true);
       onChange({ click: p });

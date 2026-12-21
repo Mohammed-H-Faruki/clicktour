@@ -780,17 +780,11 @@ input.num {
 .stage.grabbing {
   cursor: grabbing;
 }
-.tool-move {
-  cursor: default;
-}
 .segmented.tools {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 }
-.field > .row {
-  text-transform: none;
-}
-.field > .row > span {
-  text-transform: uppercase;
+.field > span.row {
+  display: flex;
 }
 
 html[data-theme="dark"] {
@@ -840,6 +834,7 @@ html[data-theme="dark"] .theme-toggle .sun {
   display: inline;
 }
 .link.left {
+  align-self: flex-start;
   justify-self: start;
   margin-top: -10px;
   font-size: 13px;
@@ -848,4 +843,35 @@ html[data-theme="dark"] .theme-toggle .sun {
   white-space: nowrap;
   font-size: 12px;
   padding: 7px 4px;
+}
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+.shapes button {
+  padding: 6px 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shapes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.shapes button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.shapes {
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
 }

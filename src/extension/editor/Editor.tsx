@@ -11,14 +11,11 @@ import { StepCanvas, type Tool } from './StepCanvas';
 import { ThemeToggle } from './ThemeToggle';
 import { recordVideo } from './video';
 
-const TOOLS: [Tool, string][] = [
-  ['hotspot', '◎ Hotspot'],
-  ['move', '✥ Move'],
-  ['blur', '▦ Blur'],
+const SHAPES: [Tool, string][] = [
   ['rect', '▢ Box'],
   ['ellipse', '◯ Circle'],
   ['text', 'T Text'],
-  ['pen', '✎ Draw'],
+  ['pen', '✎ Freehand'],
 ];
 const DRAW_TOOLS: Tool[] = ['rect', 'ellipse', 'text', 'pen'];
 const KIND_NAMES = { rect: 'Box', ellipse: 'Circle', text: 'Text', pen: 'Drawing' } as const;
@@ -31,6 +28,7 @@ export function Editor({ id }: { id: string }) {
   const [tool, setTool] = useState<Tool>('hotspot');
   const [view, setView] = useState(1);
   const [ink, setInk] = useState('#ef4444');
+  const [shape, setShape] = useState<Tool>('rect');
   const zoomView = (d: number) =>
     setView((v) => Math.min(3, Math.max(0.5, Math.round((v + d) * 4) / 4)));
   const [saved, setSaved] = useState(true);
@@ -331,12 +329,41 @@ export function Editor({ id }: { id: string }) {
           <div class="field">
             <span>Tool</span>
             <div class="segmented tools">
-              {TOOLS.map(([t, label]) => (
-                <button key={t} type="button" aria-pressed={tool === t} onClick={() => setTool(t)}>
-                  {label}
-                </button>
-              ))}
+              <button
+                type="button"
+                aria-pressed={tool === 'hotspot'}
+                onClick={() => setTool('hotspot')}
+              >
+                ◎ Hotspot
+              </button>
+              <button type="button" aria-pressed={tool === 'blur'} onClick={() => setTool('blur')}>
+                ▦ Blur
+              </button>
+              <button
+                type="button"
+                aria-pressed={DRAW_TOOLS.includes(tool)}
+                onClick={() => setTool(shape)}
+              >
+                ✎ Draw
+              </button>
             </div>
+            {DRAW_TOOLS.includes(tool) && (
+              <fieldset class="shapes" aria-label="Shape">
+                {SHAPES.map(([t, label]) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={tool === t}
+                    onClick={() => {
+                      setShape(t);
+                      setTool(t);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </fieldset>
+            )}
             {DRAW_TOOLS.includes(tool) && (
               <label class="row ink">
                 <span class="muted">Drawing color</span>
