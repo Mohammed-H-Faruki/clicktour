@@ -13,9 +13,9 @@ Record interactive product demos, export one HTML file, host anywhere. No waterm
 [![Release](https://img.shields.io/github/v/release/Mohammed-H-Faruki/clicktour?color=6d5efc)](https://github.com/Mohammed-H-Faruki/clicktour/releases/latest)
 [![Stars](https://img.shields.io/github/stars/Mohammed-H-Faruki/clicktour?style=flat&color=6d5efc)](https://github.com/Mohammed-H-Faruki/clicktour/stargazers)
 
-<img src="docs/demo.gif" width="800" alt="A Clicktour demo playing: click New report, name it, pick a chart, create it">
+<img src="docs/demo.gif" width="800" alt="Recording a demo of a CRM app with Clicktour, blurring an email and phone number, then exporting one HTML file that plays the demo">
 
-<sub>This demo was recorded, edited and exported with Clicktour itself.</sub>
+<sub>Recorded on the <a href="https://mohammed-h-faruki.github.io/clicktour/sandbox/">Pipewise sandbox</a>, then edited and exported with Clicktour itself. <a href="docs/demo.mp4">Watch as video</a>.</sub>
 
 </div>
 
