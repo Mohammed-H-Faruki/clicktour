@@ -1,0 +1,32 @@
+{
+  "name": "clicktour",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Free, open-source Arcade alternative. Record interactive product demos, export one HTML file, host anywhere.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check . && tsc --noEmit",
+    "format": "biome check --write .",
+    "zip": "node scripts/zip.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "jsdom": "^31.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
