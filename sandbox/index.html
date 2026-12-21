@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipewise · Sales CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<aside class="side">
+  <div class="logo"><span class="mark">P</span>Pipewise</div>
+  <nav>
+    <a href="#/dashboard" data-nav="dashboard">▦ Dashboard</a>
+    <a href="#/deals" data-nav="deals">◫ Deals</a>
+    <a href="#/settings" data-nav="settings">⚙ Settings</a>
+  </nav>
+  <div class="me"><span class="avatar">JC</span><div><b>Jane Cooper</b><small>Sales lead</small></div></div>
+</aside>
+<div class="main">
+  <main id="view"></main>
+  <footer>Pipewise is a fictional app, built as a recording sandbox for <a href="https://github.com/Mohammed-H-Faruki/clicktour">Clicktour</a>. All names, emails and numbers are made up. Nothing is saved or sent anywhere.</footer>
+</div>
+<div class="backdrop" id="modal" hidden>
+  <form class="modal" id="deal-form" role="dialog" aria-labelledby="modal-title">
+    <h2 id="modal-title">New deal</h2>
+    <label>Deal name <input name="name" required placeholder="e.g. Annual renewal"></label>
+    <label>Company <input name="company" required placeholder="e.g. Northwind"></label>
+    <div class="two">
+      <label>Value (USD) <input name="value" type="number" min="0" step="100" required placeholder="12000"></label>
+      <label>Stage <select name="stage"><option>Lead</option><option>Qualified</option><option>Proposal</option><option>Won</option></select></label>
+    </div>
+    <div class="actions"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn primary">Save deal</button></div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
