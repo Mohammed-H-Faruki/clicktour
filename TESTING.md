@@ -26,11 +26,28 @@ Additional tests for project import validation and recorder edge cases live next
 - Exports through the **Export HTML** button and checks the file contains neither the email (`jane.cooper`) nor `localhost`.
 - Plays the export back, renders `docs/demo.gif`, and takes the Chrome Web Store screenshots.
 
+## Standard manual test target: the Pipewise sandbox
+
+Run manual tests against **[Pipewise](https://mohammed-h-faruki.github.io/clicktour/sandbox/)** (source in `sandbox/`). It's a fictional sales CRM with no backend; refreshing resets it. To run it locally: `npx serve sandbox`.
+
+It covers the cases a recorder has to handle:
+
+| Flow | What it checks |
+|---|---|
+| Sidebar: Dashboard → Deals → Settings | Hash-based SPA navigation (no page loads) |
+| Deals → **+ New deal** → fill in → **Save deal** | Modal, typing, select field, toast, new card on the board |
+| Deal card → deal detail | Contact email and phone to blur (`.pii`) |
+| Detail → **Move to next stage** | In-page state change between steps |
+| Settings → Profile / Team / Billing tabs | Tabs, form fields with a fake email |
+
+Its animations are all 200 ms or shorter, so screenshots taken after a click aren't caught mid-transition. Record at 1280×720.
+
 ## Manual checklist
 
 > **Not yet run by a human. Run this before launch** and tick each line in a pull request.
 
 - [ ] Real Chrome stable (not Chromium for Testing), installed from the release zip with Load unpacked
+- [ ] Full Pipewise run: Dashboard → Deals → New deal → Save → open the card → blur email and phone → export, and the exported file contains neither
 - [ ] Multi-page flow on one site (full page loads between clicks)
 - [ ] Cross-origin navigation mid-recording (for example from a marketing site to an app subdomain)
 - [ ] Single-page app (for example a React or Vue app with client-side routing)
