@@ -1,5 +1,6 @@
 // Injected only into the tab being recorded, only while recording. Reads click positions and
 // element labels; never reads what the user types into fields.
+import { offsetIntoParent } from '../core/model';
 import type { ClickMessage, Message } from './messages';
 
 declare global {
@@ -38,8 +39,35 @@ export function labelFor(el: Element): string {
   return text.slice(0, 200);
 }
 
+const isTop = window.top === window;
+let layoutChangedAt = 0;
+
+/** Clicks inside iframes travel up frame by frame, gaining each frame's offset on the way. */
+function deliver(msg: ClickMessage) {
+  if (isTop) send({ ...msg, viewportWidth: window.innerWidth, viewportHeight: window.innerHeight });
+  else window.parent.postMessage({ __clicktour: msg }, '*');
+}
+
 if (!window.__clicktour) {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const layout = () => {
+    layoutChangedAt = Date.now();
+    dirty();
+  };
+  const onFrameMessage = (e: MessageEvent) => {
+    const msg = e.data?.__clicktour as ClickMessage | undefined;
+    if (msg?.type !== 'ct:click') return;
+    // Only accept clicks from a real child frame of this document.
+    const frame = [...document.querySelectorAll('iframe, frame')].find(
+      (f) => (f as HTMLIFrameElement).contentWindow === e.source,
+    ) as HTMLIFrameElement | undefined;
+    if (!frame) return;
+    const r = frame.getBoundingClientRect();
+    deliver({
+      ...offsetIntoParent(msg, { left: r.left + frame.clientLeft, top: r.top + frame.clientTop }),
+      layoutChangedAt: Math.max(msg.layoutChangedAt, layoutChangedAt),
+    });
+  };
   const dirty = () => {
     clearTimeout(timer);
     timer = setTimeout(() => send({ type: 'ct:dirty' }), 220);
@@ -59,9 +87,10 @@ if (!window.__clicktour) {
       targetRect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null,
       label: target ? labelFor(target) : '',
       url: location.href,
-      pageTitle: document.title,
+      pageTitle: (window.top === window ? document : null)?.title ?? '',
+      layoutChangedAt,
     };
-    send(msg);
+    deliver(msg);
   };
 
   const observer = new MutationObserver(dirty);
@@ -72,8 +101,9 @@ if (!window.__clicktour) {
     characterData: true,
   });
   document.addEventListener('pointerdown', onPointerDown, true);
-  window.addEventListener('scroll', dirty, { capture: true, passive: true });
-  window.addEventListener('resize', dirty);
+  window.addEventListener('scroll', layout, { capture: true, passive: true });
+  window.addEventListener('resize', layout);
+  window.addEventListener('message', onFrameMessage);
 
   const onMessage = (m: Message) => {
     if (m.type === 'ct:detach') window.__clicktour?.detach();
@@ -85,8 +115,9 @@ if (!window.__clicktour) {
       clearTimeout(timer);
       observer.disconnect();
       document.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('scroll', dirty, true);
-      window.removeEventListener('resize', dirty);
+      window.removeEventListener('scroll', layout, true);
+      window.removeEventListener('resize', layout);
+      window.removeEventListener('message', onFrameMessage);
       chrome.runtime.onMessage.removeListener(onMessage);
       delete window.__clicktour;
     },

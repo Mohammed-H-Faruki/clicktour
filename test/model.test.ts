@@ -3,8 +3,10 @@ import {
   cleanLabel,
   createDemo,
   defaultTooltip,
+  isFrameFresh,
   isUsableRect,
   moveStep,
+  offsetIntoParent,
   removeStep,
   stepFromCapture,
   updateStep,
@@ -96,5 +98,33 @@ describe('isUsableRect', () => {
   it('rejects accidental tiny drags', () => {
     expect(isUsableRect({ x: 0, y: 0, w: 0.001, h: 0.2 })).toBe(false);
     expect(isUsableRect({ x: 0, y: 0, w: 0.1, h: 0.05 })).toBe(true);
+  });
+});
+
+describe('recording edge cases', () => {
+  it('maps clicks correctly on high-DPI screens (screenshot pixels ≠ CSS pixels)', () => {
+    const s = stepFromCapture(capture({ width: 3840, height: 2400, clientX: 320, clientY: 600 }));
+    expect(s.click).toEqual({ x: 0.25, y: 0.75 });
+  });
+
+  it('rejects a cached screenshot taken before the last scroll', () => {
+    expect(isFrameFresh(1000, 1200)).toBe(false);
+    expect(isFrameFresh(1300, 1200)).toBe(true);
+  });
+
+  it('translates clicks inside nested iframes into top-page coordinates', () => {
+    const inner = {
+      clientX: 10,
+      clientY: 20,
+      targetRect: { left: 5, top: 15, width: 40, height: 10 },
+    };
+    const mid = offsetIntoParent(inner, { left: 100, top: 200 });
+    const top = offsetIntoParent(mid, { left: 7, top: 3 });
+    expect(top).toMatchObject({ clientX: 117, clientY: 223 });
+    expect(top.targetRect).toEqual({ left: 112, top: 218, width: 40, height: 10 });
+    expect(
+      offsetIntoParent({ clientX: 1, clientY: 1, targetRect: null }, { left: 1, top: 1 })
+        .targetRect,
+    ).toBeNull();
   });
 });

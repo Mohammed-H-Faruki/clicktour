@@ -1,10 +1,11 @@
 // Recorder service worker. Keeps a fresh screenshot of the recorded tab so that each click
 // is paired with what the page looked like *before* the click changed it.
-import { cleanLabel, createDemo, stepFromCapture } from '../core/model';
+import { cleanLabel, createDemo, isFrameFresh, stepFromCapture } from '../core/model';
 import type { Message, RecordingState, StartResult } from './messages';
 import { deleteDemo, loadDemo, saveDemo } from './storage';
 
 interface Frame {
+  takenAt: number;
   image: string;
   width: number;
   height: number;
@@ -41,13 +42,14 @@ async function captureNow(state: RecordingState): Promise<Frame | null> {
   try {
     const tab = await chrome.tabs.get(state.tabId);
     if (!tab.active) return null; // never screenshot a different tab
-    lastCaptureAt = Date.now();
+    const takenAt = Date.now();
+    lastCaptureAt = takenAt;
     const image = await chrome.tabs.captureVisibleTab(tab.windowId, {
       format: 'jpeg',
       quality: 92,
     });
     const bitmap = await createImageBitmap(await (await fetch(image)).blob());
-    const f = { image, width: bitmap.width, height: bitmap.height };
+    const f = { takenAt, image, width: bitmap.width, height: bitmap.height };
     bitmap.close();
     return f;
   } catch {
@@ -67,6 +69,10 @@ function scheduleRefresh(delay: number) {
 
 async function inject(tabId: number) {
   await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+  // Also record clicks inside iframes; frames Chrome blocks (e.g. other extensions) are skipped.
+  await chrome.scripting
+    .executeScript({ target: { tabId, allFrames: true }, files: ['content.js'] })
+    .catch(() => {});
 }
 
 async function start(tabId: number): Promise<StartResult> {
@@ -107,11 +113,12 @@ async function addStep(msg: Extract<Message, { type: 'ct:click' }>) {
   const state = await getState();
   if (!state) return;
   // Use the screenshot taken before the click; fall back to one now if none is ready yet.
-  const f = frame ?? (await captureNow(state));
+  const fresh = frame && isFrameFresh(frame.takenAt, msg.layoutChangedAt) ? frame : null;
+  const f = fresh ?? (await captureNow(state));
   if (!f) return;
   const demo = await loadDemo(state.demoId);
   if (!demo) return;
-  const { type: _, ...click } = msg;
+  const { type: _, layoutChangedAt: __, ...click } = msg;
   demo.steps.push(stepFromCapture({ ...click, ...f }));
   await saveDemo(demo);
   state.steps = demo.steps.length;

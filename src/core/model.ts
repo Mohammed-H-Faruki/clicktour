@@ -68,3 +68,23 @@ export function updateStep(steps: readonly Step[], id: string, patch: Partial<St
 export function isUsableRect(r: Rect, min = 0.005) {
   return r.w >= min && r.h >= min;
 }
+
+/**
+ * A cached screenshot can be used for a click only if it was taken after the page last scrolled
+ * or resized; otherwise the hotspot would land on the wrong spot.
+ */
+export const isFrameFresh = (frameTakenAt: number, layoutChangedAt: number) =>
+  frameTakenAt >= layoutChangedAt;
+
+/** Adds the offset of an iframe (its box in the parent's viewport) to a click inside it. */
+export function offsetIntoParent<
+  T extends { clientX: number; clientY: number; targetRect: Capture['targetRect'] },
+>(click: T, frame: { left: number; top: number }): T {
+  const t = click.targetRect;
+  return {
+    ...click,
+    clientX: click.clientX + frame.left,
+    clientY: click.clientY + frame.top,
+    targetRect: t ? { ...t, left: t.left + frame.left, top: t.top + frame.top } : null,
+  };
+}
