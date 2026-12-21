@@ -16,6 +16,7 @@ const send = (m: Message) => chrome.runtime.sendMessage(m).catch(() => {});
 function fieldLabel(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
   return (
     el.getAttribute('aria-label') ||
+    // biome-ignore lint/performance/useDomNodeTextContent: we want visible text, like a user reads it
     el.labels?.[0]?.innerText ||
     ('placeholder' in el ? el.placeholder : '') ||
     el.name
@@ -29,6 +30,7 @@ export function labelFor(el: Element): string {
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return fieldLabel(el);
   const text =
     el.getAttribute('aria-label') ||
+    // biome-ignore lint/performance/useDomNodeTextContent: we want visible text, like a user reads it
     (el as HTMLElement).innerText ||
     el.getAttribute('title') ||
     el.querySelector('img[alt]')?.getAttribute('alt') ||

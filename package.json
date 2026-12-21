@@ -25,7 +25,9 @@
     "@types/chrome": "^0.3.10",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
+    "gifenc": "^1.0.3",
     "jsdom": "^31.3.0",
+    "playwright": "^1.66.1",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
