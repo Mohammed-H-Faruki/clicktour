@@ -10,6 +10,8 @@ interface Props {
   tool: Tool;
   accent: string;
   onChange: (patch: Partial<Step>) => void;
+  /** Editor view zoom: 1 = fit the canvas area. */
+  view?: number;
 }
 
 const pct = (n: number) => `${n * 100}%`;
@@ -20,7 +22,7 @@ const rectStyle = (r: Rect) => ({
   height: pct(r.h),
 });
 
-export function StepCanvas({ step, tool, accent, onChange }: Props) {
+export function StepCanvas({ step, tool, accent, onChange, view: viewZoom = 1 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<{ from: Point; to: Point } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -62,7 +64,10 @@ export function StepCanvas({ step, tool, accent, onChange }: Props) {
   const view = step.zoom > 1 ? zoomViewport(step.click, step.zoom) : null;
 
   return (
-    <div class="stage-wrap">
+    <div
+      class="stage-wrap"
+      style={viewZoom === 1 ? undefined : { width: `${viewZoom * 100}%`, maxWidth: 'none' }}
+    >
       <div
         ref={box}
         class={`stage tool-${tool}`}

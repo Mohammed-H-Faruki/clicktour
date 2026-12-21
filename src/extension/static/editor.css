@@ -344,9 +344,10 @@ button {
   text-overflow: ellipsis;
 }
 .canvas-area {
+  position: relative;
   overflow: auto;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: 28px;
   background:
     radial-gradient(circle at 1px 1px, #dcdfea 1px, transparent 0) 0 0 / 18px 18px,
@@ -617,4 +618,27 @@ input[type="range"] {
 }
 .suggest b {
   color: #4a3300;
+}
+.view-zoom {
+  margin-inline: 0;
+  min-inline-size: 0;
+  position: sticky;
+  bottom: 0;
+  justify-self: end;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 18px -10px rgba(18, 20, 43, 0.4);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.view-zoom span {
+  min-width: 40px;
+  text-align: center;
 }

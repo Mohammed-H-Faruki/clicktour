@@ -12,6 +12,9 @@ export function Editor({ id }: { id: string }) {
   const [demo, setDemo] = useState<Demo | null>();
   const [selected, setSelected] = useState(0);
   const [tool, setTool] = useState<Tool>('hotspot');
+  const [view, setView] = useState(1);
+  const zoomView = (d: number) =>
+    setView((v) => Math.min(3, Math.max(0.5, Math.round((v + d) * 4) / 4)));
   const [saved, setSaved] = useState(true);
   const [busy, setBusy] = useState('');
   const [toast, setToast] = useState<Toast>(null);
@@ -182,11 +185,41 @@ export function Editor({ id }: { id: string }) {
 
       <main class="canvas-area">
         {step ? (
-          <StepCanvas step={step} tool={tool} accent={demo.accent} onChange={patchStep} />
+          <StepCanvas
+            step={step}
+            tool={tool}
+            accent={demo.accent}
+            onChange={patchStep}
+            view={view}
+          />
         ) : (
           <div class="missing">
             <p>All steps were deleted.</p>
           </div>
+        )}
+        {step && (
+          <fieldset class="view-zoom" aria-label="Canvas zoom">
+            <button
+              type="button"
+              class="icon-btn"
+              aria-label="Zoom out"
+              onClick={() => zoomView(-0.25)}
+            >
+              −
+            </button>
+            <span>{Math.round(view * 100)}%</span>
+            <button
+              type="button"
+              class="icon-btn"
+              aria-label="Zoom in"
+              onClick={() => zoomView(0.25)}
+            >
+              +
+            </button>
+            <button type="button" class="link" onClick={() => setView(1)}>
+              Fit
+            </button>
+          </fieldset>
         )}
       </main>
 
