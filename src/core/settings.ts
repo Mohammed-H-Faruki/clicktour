@@ -1,9 +1,17 @@
 export interface Settings {
   /** Skip clicks into text fields and dropdowns; the next click's screenshot shows the filled form. */
   collapseFields: boolean;
+  /** Editor and popup look. 'system' follows the OS setting. */
+  theme: Theme;
 }
 
-export const DEFAULT_SETTINGS: Settings = { collapseFields: true };
+export type Theme = 'system' | 'light' | 'dark';
+
+export const DEFAULT_SETTINGS: Settings = { collapseFields: true, theme: 'system' };
+
+/** The look to show, given the setting and whether the OS prefers dark. */
+export const resolveTheme = (theme: Theme | undefined, systemDark: boolean): 'light' | 'dark' =>
+  theme === 'light' || theme === 'dark' ? theme : systemDark ? 'dark' : 'light';
 
 const NON_FIELD_INPUTS = [
   'button',

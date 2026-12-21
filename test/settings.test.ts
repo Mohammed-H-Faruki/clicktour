@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, isFormField, shouldRecordClick } from '../src/core/settings';
+import {
+  DEFAULT_SETTINGS,
+  isFormField,
+  resolveTheme,
+  shouldRecordClick,
+} from '../src/core/settings';
 
 describe('isFormField', () => {
   it('treats typing and picking controls as fields', () => {
@@ -27,6 +32,17 @@ describe('shouldRecordClick', () => {
   });
 
   it('records every click when collapsing is off', () => {
-    expect(shouldRecordClick(true, { collapseFields: false })).toBe(true);
+    expect(shouldRecordClick(true, { ...DEFAULT_SETTINGS, collapseFields: false })).toBe(true);
+  });
+});
+
+describe('resolveTheme', () => {
+  it('follows the system by default and respects an explicit choice', () => {
+    expect(DEFAULT_SETTINGS.theme).toBe('system');
+    expect(resolveTheme('system', true)).toBe('dark');
+    expect(resolveTheme('system', false)).toBe('light');
+    expect(resolveTheme(undefined, true)).toBe('dark');
+    expect(resolveTheme('light', true)).toBe('light');
+    expect(resolveTheme('dark', false)).toBe('dark');
   });
 });
