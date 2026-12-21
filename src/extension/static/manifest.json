@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Clicktour: interactive demo recorder",
+  "short_name": "Clicktour",
+  "version": "0.0.0",
+  "description": "Record interactive product demos and export one HTML file. Free, open source, 100% local. No watermark, no account.",
+  "homepage_url": "https://github.com/Mohammed-H-Faruki/clicktour",
+  "minimum_chrome_version": "116",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Clicktour",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage"],
+  "host_permissions": ["<all_urls>"],
+  "commands": {
+    "toggle-recording": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Start or finish recording the current tab"
+    }
+  }
+}

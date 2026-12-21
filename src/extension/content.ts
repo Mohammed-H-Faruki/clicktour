@@ -1,0 +1,93 @@
+// Injected only into the tab being recorded, only while recording. Reads click positions and
+// element labels; never reads what the user types into fields.
+import type { ClickMessage, Message } from './messages';
+
+declare global {
+  interface Window {
+    __clicktour?: { detach(): void };
+  }
+}
+
+const INTERACTIVE =
+  'a,button,input,select,textarea,label,summary,[role=button],[role=link],[role=tab],[role=menuitem],[role=option],[role=checkbox],[role=switch],[onclick],[tabindex]';
+
+const send = (m: Message) => chrome.runtime.sendMessage(m).catch(() => {});
+
+function fieldLabel(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
+  return (
+    el.getAttribute('aria-label') ||
+    el.labels?.[0]?.innerText ||
+    ('placeholder' in el ? el.placeholder : '') ||
+    el.name
+  );
+}
+
+export function labelFor(el: Element): string {
+  if (el instanceof HTMLInputElement) {
+    return ['button', 'submit', 'reset'].includes(el.type) ? el.value : fieldLabel(el);
+  }
+  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return fieldLabel(el);
+  const text =
+    el.getAttribute('aria-label') ||
+    (el as HTMLElement).innerText ||
+    el.getAttribute('title') ||
+    el.querySelector('img[alt]')?.getAttribute('alt') ||
+    '';
+  return text.slice(0, 200);
+}
+
+if (!window.__clicktour) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const dirty = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => send({ type: 'ct:dirty' }), 220);
+  };
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (!e.isTrusted || e.button !== 0) return;
+    const hit = e.target instanceof Element ? e.target : null;
+    const target = hit?.closest(INTERACTIVE) ?? hit;
+    const r = target?.getBoundingClientRect();
+    const msg: ClickMessage = {
+      type: 'ct:click',
+      clientX: e.clientX,
+      clientY: e.clientY,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      targetRect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null,
+      label: target ? labelFor(target) : '',
+      url: location.href,
+      pageTitle: document.title,
+    };
+    send(msg);
+  };
+
+  const observer = new MutationObserver(dirty);
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    characterData: true,
+  });
+  document.addEventListener('pointerdown', onPointerDown, true);
+  window.addEventListener('scroll', dirty, { capture: true, passive: true });
+  window.addEventListener('resize', dirty);
+
+  const onMessage = (m: Message) => {
+    if (m.type === 'ct:detach') window.__clicktour?.detach();
+  };
+  chrome.runtime.onMessage.addListener(onMessage);
+
+  window.__clicktour = {
+    detach() {
+      clearTimeout(timer);
+      observer.disconnect();
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('scroll', dirty, true);
+      window.removeEventListener('resize', dirty);
+      chrome.runtime.onMessage.removeListener(onMessage);
+      delete window.__clicktour;
+    },
+  };
+  dirty();
+}
