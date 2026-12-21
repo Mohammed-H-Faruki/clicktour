@@ -1,3 +1,4 @@
+import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
 import type { Demo } from '../core/types';
 
 const key = (id: string) => `demo:${id}`;
@@ -23,3 +24,9 @@ export async function listDemos(): Promise<Demo[]> {
     .map(([, v]) => v as Demo)
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
+
+export async function loadSettings(): Promise<Settings> {
+  return { ...DEFAULT_SETTINGS, ...((await chrome.storage.local.get('settings')).settings ?? {}) };
+}
+
+export const saveSettings = (s: Settings) => chrome.storage.local.set({ settings: s });

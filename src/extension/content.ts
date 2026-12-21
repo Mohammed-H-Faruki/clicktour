@@ -1,6 +1,7 @@
 // Injected only into the tab being recorded, only while recording. Reads click positions and
 // element labels; never reads what the user types into fields.
 import { offsetIntoParent } from '../core/model';
+import { isFormField } from '../core/settings';
 import type { ClickMessage, Message } from './messages';
 
 declare global {
@@ -96,6 +97,13 @@ if (!window.__clicktour) {
       pageTitle: (window.top === window ? document : null)?.title ?? '',
       layoutChangedAt,
       targetKey: target && r ? keyFor(target, r) : undefined,
+      field: target
+        ? isFormField(
+            target.tagName,
+            target.getAttribute('type') ?? '',
+            (target as HTMLElement).isContentEditable,
+          )
+        : false,
     };
     deliver(msg);
   };

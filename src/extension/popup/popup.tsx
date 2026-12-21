@@ -1,6 +1,8 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { DEFAULT_SETTINGS, type Settings } from '../../core/settings';
 import type { Message, RecordingState, StartResult } from '../messages';
+import { loadSettings, saveSettings } from '../storage';
 
 const send = <T,>(m: Message) => chrome.runtime.sendMessage<Message, T>(m);
 const openLibrary = () => chrome.tabs.create({ url: chrome.runtime.getURL('editor.html') });
@@ -9,10 +11,12 @@ function Popup() {
   const [tab, setTab] = useState<chrome.tabs.Tab>();
   const [rec, setRec] = useState<RecordingState | null>();
   const [error, setError] = useState('');
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 
   useEffect(() => {
     chrome.tabs.query({ active: true, currentWindow: true }).then(([t]) => setTab(t));
     send<RecordingState | undefined>({ type: 'ct:status' }).then((s) => setRec(s ?? null));
+    loadSettings().then(setSettings);
   }, []);
 
   if (rec === undefined) return null;
@@ -72,6 +76,22 @@ function Popup() {
           {!recordable && <p>Open a website to record. Chrome blocks extensions on this page.</p>}
         </>
       )}
+
+      <label class="option">
+        <input
+          type="checkbox"
+          checked={settings.collapseFields}
+          onChange={(e) => {
+            const next = { ...settings, collapseFields: e.currentTarget.checked };
+            setSettings(next);
+            saveSettings(next);
+          }}
+        />
+        <span>
+          <b>Collapse form fields</b>
+          Skip clicks into inputs; the next step shows the filled-in form.
+        </span>
+      </label>
 
       <div class="foot">
         <button type="button" class="link" onClick={openLibrary}>

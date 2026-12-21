@@ -1,7 +1,7 @@
 import type { Capture } from '../core/types';
 
 /** Sent by the content script on every left click in the recorded tab. */
-export type ClickMessage = { type: 'ct:click'; layoutChangedAt: number } & Omit<
+export type ClickMessage = { type: 'ct:click'; layoutChangedAt: number; field: boolean } & Omit<
   Capture,
   'image' | 'width' | 'height'
 >;

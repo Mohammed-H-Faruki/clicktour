@@ -7,8 +7,9 @@ import {
   isRepeatClick,
   stepFromCapture,
 } from '../core/model';
+import { shouldRecordClick } from '../core/settings';
 import type { Message, RecordingState, StartResult } from './messages';
-import { deleteDemo, loadDemo, saveDemo } from './storage';
+import { deleteDemo, loadDemo, loadSettings, saveDemo } from './storage';
 
 interface Frame {
   takenAt: number;
@@ -117,14 +118,14 @@ async function stop(discard: boolean): Promise<string | null> {
 
 async function addStep(msg: Extract<Message, { type: 'ct:click' }>) {
   const state = await getState();
-  if (!state) return;
+  if (!state || !shouldRecordClick(msg.field, await loadSettings())) return;
   // Use the screenshot taken before the click; fall back to one now if none is ready yet.
   const fresh = frame && isFrameFresh(frame.takenAt, msg.layoutChangedAt) ? frame : null;
   const f = fresh ?? (await captureNow(state));
   if (!f) return;
   const demo = await loadDemo(state.demoId);
   if (!demo) return;
-  const { type: _, layoutChangedAt: __, ...click } = msg;
+  const { type: _, layoutChangedAt: __, field: ___, ...click } = msg;
   if (isRepeatClick(demo.steps.at(-1), { ...click, ...f })) return;
   demo.steps.push(stepFromCapture({ ...click, ...f }));
   await saveDemo(demo);
