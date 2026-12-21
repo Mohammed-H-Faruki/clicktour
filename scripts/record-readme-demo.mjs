@@ -25,6 +25,7 @@ const server = createServer((_req, res) => {
 const appUrl = `http://localhost:${server.address().port}/`;
 
 // 2. Launch Chromium with the unpacked extension.
+let tooltipCount = 0;
 const profile = await mkdtemp(join(tmpdir(), 'clicktour-'));
 const context = await chromium.launchPersistentContext(profile, {
   channel: 'chromium',
@@ -85,6 +86,7 @@ try {
   log('editor', editor.url());
 
   // 5. Edit through the UI, like a user would.
+  tooltipCount = 5;
   const tooltips = [
     'Start here: create a new report from the dashboard.',
     'Give the report a name your team will recognize.',
@@ -150,29 +152,6 @@ try {
   await sleep(500);
   await viewer.screenshot({ path: 'launch/chrome-web-store/screenshot-3-player.png' });
 
-  await viewer.setViewportSize({ width: 960, height: 640 });
-  const gif = GIFEncoder();
-  const frame = async (delay) => {
-    const png = await viewer.screenshot({ type: 'png' });
-    const { data, width, height } = await decodePng(viewer, png);
-    const palette = quantize(data, 256);
-    gif.writeFrame(applyPalette(data, palette), width, height, { palette, delay });
-  };
-  for (let i = 0; i < tooltips.length; i++) {
-    await sleep(700);
-    for (let f = 0; f < 3; f++) {
-      await frame(500);
-      await sleep(400);
-    }
-    if (i < tooltips.length - 1) await viewer.click('.ct-hotspot');
-    else await viewer.click('.ct-btn-primary');
-  }
-  await sleep(500);
-  await frame(1800);
-  gif.finish();
-  await writeFile('docs/demo.gif', gif.bytes());
-  log('wrote docs/demo.gif');
-
   // 8. Popup screenshot for the store listing.
   const popup = await context.newPage();
   await popup.setViewportSize({ width: 320, height: 330 });
@@ -185,24 +164,45 @@ try {
   await rm(profile, { recursive: true, force: true });
 }
 
-/** Decodes a PNG to RGBA in the browser, so the script needs no image library. */
-async function decodePng(page, png) {
-  const src = `data:image/png;base64,${png.toString('base64')}`;
-  const { w, h, px } = await page.evaluate(async (s) => {
-    const img = new Image();
-    img.src = s;
-    await img.decode();
-    const c = Object.assign(document.createElement('canvas'), {
-      width: img.width,
-      height: img.height,
-    });
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    return {
-      w: c.width,
-      h: c.height,
-      px: Array.from(ctx.getImageData(0, 0, c.width, c.height).data),
-    };
-  }, src);
-  return { data: Uint8Array.from(px), width: w, height: h };
+await renderGif(tooltipCount);
+
+/** Plays the exported file at 1x and writes docs/demo.gif (no image library needed). */
+async function renderGif(steps) {
+  const browser = await chromium.launch();
+  const viewer = await browser.newPage({ viewport: { width: 880, height: 580 } });
+  await viewer.goto(`file://${resolve('docs/demo/index.html')}`);
+  await viewer.waitForSelector('.ct-hotspot');
+  const gif = GIFEncoder();
+  const frame = async (delay) => {
+    const png = await viewer.screenshot({ type: 'png' });
+    const b64 = await viewer.evaluate(async (s) => {
+      const img = new Image();
+      img.src = s;
+      await img.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const px = ctx.getImageData(0, 0, c.width, c.height).data;
+      let out = '';
+      for (let i = 0; i < px.length; i += 32768) out += String.fromCharCode(...px.subarray(i, i + 32768));
+      return btoa(out);
+    }, `data:image/png;base64,${png.toString('base64')}`);
+    const data = new Uint8Array(Buffer.from(b64, 'base64'));
+    const palette = quantize(data, 256);
+    gif.writeFrame(applyPalette(data, palette), 880, 580, { palette, delay });
+  };
+  for (let i = 0; i < steps; i++) {
+    await sleep(800);
+    await frame(1100);
+    await sleep(500);
+    await frame(900);
+    if (i < steps - 1) await viewer.click('.ct-hotspot');
+    else await viewer.click('.ct-btn-primary');
+  }
+  await sleep(600);
+  await frame(2000);
+  gif.finish();
+  await writeFile('docs/demo.gif', gif.bytes());
+  await browser.close();
+  log(`wrote docs/demo.gif (${Math.round(gif.bytes().length / 1024)} KB)`);
 }
