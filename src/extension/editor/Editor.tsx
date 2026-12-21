@@ -440,6 +440,19 @@ export function Editor({ id }: { id: string }) {
                 />
                 Hide the dot (tooltip still points here)
               </label>
+              <button
+                type="button"
+                class="link left"
+                onClick={() => {
+                  const hideDot = !!step.hideDot;
+                  set({ steps: steps.map((s) => ({ ...s, hideDot })) });
+                  setToast({
+                    text: hideDot ? 'Dot hidden on every step' : 'Dot shown on every step',
+                  });
+                }}
+              >
+                Apply “{step.hideDot ? 'hide' : 'show'} the dot” to all steps
+              </button>
             </>
           )}
 

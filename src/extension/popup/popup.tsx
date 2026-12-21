@@ -59,6 +59,19 @@ function SettingsPanel({
         </span>
       </label>
 
+      <label class="option">
+        <input
+          type="checkbox"
+          checked={settings.mergeRepeats}
+          onChange={(e) => onChange({ ...settings, mergeRepeats: e.currentTarget.checked })}
+        />
+        <span>
+          <b>Merge repeated clicks</b>
+          Clicking the same thing twice makes one step. Turn off to keep every click as its own
+          step.
+        </span>
+      </label>
+
       <fieldset class="theme-pick">
         <legend>Theme</legend>
         {(['system', 'light', 'dark'] as const).map((t) => (

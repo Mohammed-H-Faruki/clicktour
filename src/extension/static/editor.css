@@ -839,3 +839,13 @@ html[data-theme="dark"] .theme-toggle .moon {
 html[data-theme="dark"] .theme-toggle .sun {
   display: inline;
 }
+.link.left {
+  justify-self: start;
+  margin-top: -10px;
+  font-size: 13px;
+}
+.segmented.tools button {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 7px 4px;
+}

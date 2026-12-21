@@ -1,13 +1,19 @@
 export interface Settings {
   /** Skip clicks into text fields and dropdowns; the next click's screenshot shows the filled form. */
   collapseFields: boolean;
+  /** Merge a second click on the same element into the previous step instead of keeping both. */
+  mergeRepeats: boolean;
   /** Editor and popup look. 'system' follows the OS setting. */
   theme: Theme;
 }
 
 export type Theme = 'system' | 'light' | 'dark';
 
-export const DEFAULT_SETTINGS: Settings = { collapseFields: true, theme: 'system' };
+export const DEFAULT_SETTINGS: Settings = {
+  collapseFields: true,
+  mergeRepeats: true,
+  theme: 'system',
+};
 
 /** The look to show, given the setting and whether the OS prefers dark. */
 export const resolveTheme = (theme: Theme | undefined, systemDark: boolean): 'light' | 'dark' =>

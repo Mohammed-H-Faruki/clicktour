@@ -39,6 +39,7 @@ describe('shouldRecordClick', () => {
 describe('resolveTheme', () => {
   it('follows the system by default and respects an explicit choice', () => {
     expect(DEFAULT_SETTINGS.theme).toBe('system');
+    expect(DEFAULT_SETTINGS.mergeRepeats).toBe(true);
     expect(resolveTheme('system', true)).toBe('dark');
     expect(resolveTheme('system', false)).toBe('light');
     expect(resolveTheme(undefined, true)).toBe('dark');

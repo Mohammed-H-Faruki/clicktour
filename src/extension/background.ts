@@ -120,7 +120,8 @@ async function stop(discard: boolean): Promise<string | null> {
 
 async function addStep(msg: Extract<Message, { type: 'ct:click' }>) {
   const state = await getState();
-  if (!state || !shouldRecordClick(msg.field, await loadSettings())) return;
+  const settings = await loadSettings();
+  if (!state || !shouldRecordClick(msg.field, settings)) return;
   // Use the screenshot taken before the click; fall back to one now if none is ready yet.
   const fresh = frame && isFrameFresh(frame.takenAt, msg.layoutChangedAt) ? frame : null;
   const f = fresh ?? (await captureNow(state));
@@ -128,7 +129,7 @@ async function addStep(msg: Extract<Message, { type: 'ct:click' }>) {
   const demo = await loadDemo(state.demoId);
   if (!demo) return;
   const { type: _, layoutChangedAt: __, field: ___, ...click } = msg;
-  if (isRepeatClick(demo.steps.at(-1), { ...click, ...f })) return;
+  if (settings.mergeRepeats && isRepeatClick(demo.steps.at(-1), { ...click, ...f })) return;
   demo.steps.push(stepFromCapture({ ...click, ...f }));
   await saveDemo(demo);
   state.steps = demo.steps.length;
