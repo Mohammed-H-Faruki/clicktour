@@ -6,8 +6,7 @@ import { easeOut, frameAt, type VideoTiming, videoTimeline } from '../../core/vi
 
 const TYPES = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
 
-export const videoFormat = () =>
-  TYPES.find((t) => MediaRecorder.isTypeSupported(t)) ?? 'video/webm';
+export const videoFormats = () => TYPES.filter((t) => MediaRecorder.isTypeSupported(t));
 
 const load = (src: string) =>
   new Promise<HTMLImageElement>((res, rej) => {
@@ -117,7 +116,26 @@ function drawOverlay(
   });
 }
 
+/**
+ * Records with the best format Chrome offers. Some builds claim MP4 support but produce an empty
+ * file (no H.264 encoder), so an empty result falls back to the next format.
+ */
 export async function recordVideo(
+  demo: PlayerDemo,
+  steps: readonly { seconds?: number }[],
+  timing: VideoTiming,
+  onProgress: (p: number) => void,
+  signal: AbortSignal,
+): Promise<{ blob: Blob; ext: string }> {
+  for (const type of videoFormats()) {
+    const out = await recordWith(type, demo, steps, timing, onProgress, signal);
+    if (out.blob.size > 0) return out;
+  }
+  throw new Error('This browser could not encode a video.');
+}
+
+async function recordWith(
+  type: string,
   demo: PlayerDemo,
   steps: readonly { seconds?: number }[],
   timing: VideoTiming,
@@ -133,7 +151,6 @@ export async function recordVideo(
   const merged = demo.steps.map((s, i) => ({ ...s, seconds: steps[i]?.seconds }));
   const { segments, totalMs } = videoTimeline(merged, timing);
 
-  const type = videoFormat();
   const rec = new MediaRecorder(canvas.captureStream(30), {
     mimeType: type,
     videoBitsPerSecond: 8_000_000,
