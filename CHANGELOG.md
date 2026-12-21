@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+### Added
+
+- **Smarter tooltip placement.** Auto now puts the tooltip beside the clicked element, on whichever side has room, and never on top of it.
+- **Tooltip position** per step: Auto, Above, Below, Left or Right, or drag the tooltip anywhere on the screenshot in the editor. Apply to all.
+- **Tooltip opacity** (35–100%) with a light blur behind it, so the screenshot shows through. Apply to all.
+- The editor shows the real tooltip on the canvas, so you see exactly where it lands.
+- Slightly more compact tooltips.
+- Video export uses the same placement and opacity.
+
+### Fixed
+
+- If the recorded tab wasn't in front when recording started, the first step could show the page after the click. Clicktour now takes a fresh screenshot when that tab comes to the front.
+
 ## [0.2.2] - 2026-12-21
 
 ### Added
@@ -68,6 +83,7 @@ Fixes from a real recording on the Pipewise sandbox.
 - Unit tests, a Playwright end-to-end script, and CI for lint, tests, build and release zips.
 
 [Unreleased]: https://github.com/Mohammed-H-Faruki/clicktour/compare/v0.1.0...HEAD
+[0.3.0]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.3.0
 [0.2.2]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.2
 [0.2.1]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Mohammed-H-Faruki/clicktour/releases/tag/v0.2.0

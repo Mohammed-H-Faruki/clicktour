@@ -37,6 +37,7 @@ Arcade charges $50 per seat per month just to remove its watermark, and Supademo
 
 - **Record by clicking.** Press Start, use your product like a user would. Every click becomes a step, paired with a screenshot taken _before_ the click.
 - **Edit in place.** Drag hotspots (resize them, or hide the dot and keep just the tooltip), write tooltips, reorder or duplicate steps, zoom 1–3× on the action, pick an accent color, undo deletes. Zoom the canvas in, out, or to fit.
+- **Tooltips that stay out of the way.** Auto places each tooltip beside the button it points to, never over it. Or pick a side, drag it anywhere, or make it translucent.
 - **Draw on steps.** Boxes, circles, text labels and freehand lines, burned into the export. Drag any drawing or blur to move it.
 - **Transitions.** Fade, slide, zoom or none on each step, with an adjustable length (or apply one to all steps).
 - **Redact for real.** Draw boxes over emails, names or keys. They are pixelated into the image pixels on export, not hidden with CSS.
