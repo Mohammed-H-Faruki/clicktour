@@ -2,6 +2,7 @@
 // element labels; never reads what the user types into fields.
 import { offsetIntoParent } from '../core/model';
 import { isFormField } from '../core/settings';
+import { labelFor, tooltipFor } from './labels';
 import type { ClickMessage, Message } from './messages';
 
 declare global {
@@ -14,31 +15,6 @@ const INTERACTIVE =
   'a,button,input,select,textarea,label,summary,[role=button],[role=link],[role=tab],[role=menuitem],[role=option],[role=checkbox],[role=switch],[onclick],[tabindex]';
 
 const send = (m: Message) => chrome.runtime.sendMessage(m).catch(() => {});
-
-function fieldLabel(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
-  return (
-    el.getAttribute('aria-label') ||
-    // biome-ignore lint/performance/useDomNodeTextContent: we want visible text, like a user reads it
-    el.labels?.[0]?.innerText ||
-    ('placeholder' in el ? el.placeholder : '') ||
-    el.name
-  );
-}
-
-export function labelFor(el: Element): string {
-  if (el instanceof HTMLInputElement) {
-    return ['button', 'submit', 'reset'].includes(el.type) ? el.value : fieldLabel(el);
-  }
-  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return fieldLabel(el);
-  const text =
-    el.getAttribute('aria-label') ||
-    // biome-ignore lint/performance/useDomNodeTextContent: we want visible text, like a user reads it
-    (el as HTMLElement).innerText ||
-    el.getAttribute('title') ||
-    el.querySelector('img[alt]')?.getAttribute('alt') ||
-    '';
-  return text.slice(0, 200);
-}
 
 /** Stable enough to tell "same element again" from "a different element". */
 function keyFor(el: Element, r: DOMRect) {
@@ -93,6 +69,7 @@ if (!window.__clicktour) {
       viewportHeight: window.innerHeight,
       targetRect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null,
       label: target ? labelFor(target) : '',
+      tooltip: target ? tooltipFor(target) : undefined,
       url: location.href,
       pageTitle: (window.top === window ? document : null)?.title ?? '',
       layoutChangedAt,

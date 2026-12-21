@@ -165,3 +165,11 @@ describe('isRepeatClick', () => {
     expect(isRepeatClick(undefined, { image: 'data:a', url: '', targetKey: 'x' })).toBe(false);
   });
 });
+
+describe('tooltip override', () => {
+  it('prefers a ready-made tooltip from the recorder', () => {
+    expect(stepFromCapture(capture({ tooltip: 'Choose stage: Qualified' })).tooltip).toBe(
+      'Choose stage: Qualified',
+    );
+  });
+});

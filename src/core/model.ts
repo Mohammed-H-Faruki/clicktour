@@ -38,7 +38,7 @@ export function stepFromCapture(c: Capture, now = Date.now()): Step {
           h: clamp01(t.height / vh),
         }
       : null,
-    tooltip: defaultTooltip(c.label),
+    tooltip: c.tooltip || defaultTooltip(c.label),
     zoom: 1,
     blurs: [],
     url: c.url,
