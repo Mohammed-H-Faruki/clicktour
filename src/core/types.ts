@@ -31,6 +31,7 @@ export interface Step {
   url: string;
   pageTitle: string;
   createdAt: number;
+  targetKey?: string;
 }
 
 export interface Demo {
@@ -56,6 +57,8 @@ export interface Capture {
   label: string;
   url: string;
   pageTitle: string;
+  /** Identifies the clicked element (tag, id/name, position) to spot repeated clicks. */
+  targetKey?: string;
 }
 
 /** The minimal, already-redacted shape the player needs. This is what ships in exports. */

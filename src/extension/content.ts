@@ -39,6 +39,12 @@ export function labelFor(el: Element): string {
   return text.slice(0, 200);
 }
 
+/** Stable enough to tell "same element again" from "a different element". */
+function keyFor(el: Element, r: DOMRect) {
+  const id = el.id || el.getAttribute('name') || '';
+  return `${el.tagName}#${id}@${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}`;
+}
+
 const isTop = window.top === window;
 let layoutChangedAt = 0;
 
@@ -89,6 +95,7 @@ if (!window.__clicktour) {
       url: location.href,
       pageTitle: (window.top === window ? document : null)?.title ?? '',
       layoutChangedAt,
+      targetKey: target && r ? keyFor(target, r) : undefined,
     };
     deliver(msg);
   };

@@ -1,6 +1,12 @@
 // Recorder service worker. Keeps a fresh screenshot of the recorded tab so that each click
 // is paired with what the page looked like *before* the click changed it.
-import { cleanLabel, createDemo, isFrameFresh, stepFromCapture } from '../core/model';
+import {
+  cleanLabel,
+  createDemo,
+  isFrameFresh,
+  isRepeatClick,
+  stepFromCapture,
+} from '../core/model';
 import type { Message, RecordingState, StartResult } from './messages';
 import { deleteDemo, loadDemo, saveDemo } from './storage';
 
@@ -119,6 +125,7 @@ async function addStep(msg: Extract<Message, { type: 'ct:click' }>) {
   const demo = await loadDemo(state.demoId);
   if (!demo) return;
   const { type: _, layoutChangedAt: __, ...click } = msg;
+  if (isRepeatClick(demo.steps.at(-1), { ...click, ...f })) return;
   demo.steps.push(stepFromCapture({ ...click, ...f }));
   await saveDemo(demo);
   state.steps = demo.steps.length;

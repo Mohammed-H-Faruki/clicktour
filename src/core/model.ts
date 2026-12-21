@@ -44,6 +44,7 @@ export function stepFromCapture(c: Capture, now = Date.now()): Step {
     url: c.url,
     pageTitle: c.pageTitle,
     createdAt: now,
+    targetKey: c.targetKey,
   };
 }
 
@@ -87,4 +88,17 @@ export function offsetIntoParent<
     clientY: click.clientY + frame.top,
     targetRect: t ? { ...t, left: t.left + frame.left, top: t.top + frame.top } : null,
   };
+}
+
+/**
+ * A click that adds nothing: the same element clicked again on the same page, or a screenshot
+ * identical to the previous step's. Such clicks are merged into the previous step.
+ */
+export function isRepeatClick(
+  prev: Step | undefined,
+  next: Pick<Capture, 'image' | 'url' | 'targetKey'>,
+) {
+  if (!prev) return false;
+  if (prev.image === next.image) return true;
+  return !!next.targetKey && prev.targetKey === next.targetKey && prev.url === next.url;
 }

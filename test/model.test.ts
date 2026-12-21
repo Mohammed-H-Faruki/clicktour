@@ -4,6 +4,7 @@ import {
   createDemo,
   defaultTooltip,
   isFrameFresh,
+  isRepeatClick,
   isUsableRect,
   moveStep,
   offsetIntoParent,
@@ -126,5 +127,41 @@ describe('recording edge cases', () => {
       offsetIntoParent({ clientX: 1, clientY: 1, targetRect: null }, { left: 1, top: 1 })
         .targetRect,
     ).toBeNull();
+  });
+});
+
+describe('isRepeatClick', () => {
+  const prev = {
+    ...stepFromCapture(capture({ targetKey: 'INPUT#name@10,10,200x40' })),
+    image: 'data:a',
+  };
+
+  it('merges a second click on the same element on the same page', () => {
+    expect(isRepeatClick(prev, { image: 'data:b', url: prev.url, targetKey: prev.targetKey })).toBe(
+      true,
+    );
+  });
+
+  it('merges a click whose screenshot is identical to the previous step', () => {
+    expect(
+      isRepeatClick(prev, { image: 'data:a', url: prev.url, targetKey: 'BUTTON#x@0,0,1x1' }),
+    ).toBe(true);
+  });
+
+  it('keeps clicks on other elements, other pages, unknown targets, and the first step', () => {
+    expect(
+      isRepeatClick(prev, { image: 'data:b', url: prev.url, targetKey: 'BUTTON#save@1,1,1x1' }),
+    ).toBe(false);
+    expect(
+      isRepeatClick(prev, {
+        image: 'data:b',
+        url: 'https://other.test',
+        targetKey: prev.targetKey,
+      }),
+    ).toBe(false);
+    expect(isRepeatClick(prev, { image: 'data:b', url: prev.url, targetKey: undefined })).toBe(
+      false,
+    );
+    expect(isRepeatClick(undefined, { image: 'data:a', url: '', targetKey: 'x' })).toBe(false);
   });
 });
