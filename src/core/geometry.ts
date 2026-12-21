@@ -47,3 +47,10 @@ export function tooltipPlacement(click: Point | null): Placement {
 export const ZOOM_MIN = 1;
 export const ZOOM_MAX = 3;
 export const clampZoom = (z: number) => clamp(Number.isFinite(z) ? z : 1, ZOOM_MIN, ZOOM_MAX);
+
+/** The part of the screenshot (as a fractional rect) still visible when zoomed around `click`. */
+export function zoomViewport(click: Point | null, zoom: number): Rect {
+  const z = clampZoom(zoom);
+  const o = click ?? { x: 0.5, y: 0.5 };
+  return { x: o.x * (1 - 1 / z), y: o.y * (1 - 1 / z), w: 1 / z, h: 1 / z };
+}

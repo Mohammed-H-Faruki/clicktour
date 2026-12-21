@@ -5,6 +5,7 @@ import {
   rectToPixels,
   redactionBlockSize,
   tooltipPlacement,
+  zoomViewport,
 } from '../src/core/geometry';
 
 describe('normalizeRect', () => {
@@ -68,5 +69,22 @@ describe('clampZoom', () => {
     expect(clampZoom(5)).toBe(3);
     expect(clampZoom(Number.NaN)).toBe(1);
     expect(clampZoom(1.5)).toBe(1.5);
+  });
+});
+
+describe('zoomViewport', () => {
+  it('shows the whole image at 1x', () => {
+    expect(zoomViewport({ x: 0.3, y: 0.7 }, 1)).toEqual({ x: 0, y: 0, w: 1, h: 1 });
+  });
+
+  it('keeps the hotspot at the same relative spot and stays inside the image', () => {
+    const v = zoomViewport({ x: 0.8, y: 0.2 }, 2);
+    expect(v).toEqual({ x: 0.4, y: 0.1, w: 0.5, h: 0.5 });
+    expect(v.x + v.w).toBeLessThanOrEqual(1);
+    expect((0.8 - v.x) / v.w).toBeCloseTo(0.8);
+  });
+
+  it('zooms on the center when there is no hotspot', () => {
+    expect(zoomViewport(null, 2)).toEqual({ x: 0.25, y: 0.25, w: 0.5, h: 0.5 });
   });
 });

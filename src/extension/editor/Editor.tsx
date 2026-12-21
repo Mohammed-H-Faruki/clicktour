@@ -1,0 +1,344 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { moveStep, removeStep, updateStep } from '../../core/model';
+import type { Demo, Step } from '../../core/types';
+import { mountPlayer } from '../../player/player';
+import { loadDemo, saveDemo } from '../storage';
+import { bakeDemo, embedCode, exportHtml } from './exporter';
+import { StepCanvas, type Tool } from './StepCanvas';
+
+type Toast = { text: string; undo?: () => void } | null;
+
+export function Editor({ id }: { id: string }) {
+  const [demo, setDemo] = useState<Demo | null>();
+  const [selected, setSelected] = useState(0);
+  const [tool, setTool] = useState<Tool>('hotspot');
+  const [saved, setSaved] = useState(true);
+  const [busy, setBusy] = useState('');
+  const [toast, setToast] = useState<Toast>(null);
+  const [preview, setPreview] = useState(false);
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const first = useRef(true);
+
+  useEffect(() => {
+    loadDemo(id).then((d) => setDemo(d ?? null));
+  }, [id]);
+
+  // Autosave shortly after each change.
+  useEffect(() => {
+    if (!demo) return;
+    document.title = `${demo.title} · Clicktour`;
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setSaved(false);
+    const t = setTimeout(() => saveDemo(demo).then(() => setSaved(true)), 400);
+    return () => clearTimeout(t);
+  }, [demo]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  if (demo === undefined) return null;
+  if (demo === null) {
+    return (
+      <div class="missing">
+        <p>This demo no longer exists.</p>
+        <a href="editor.html">← Back to your demos</a>
+      </div>
+    );
+  }
+
+  const steps = demo.steps;
+  const index = Math.min(selected, steps.length - 1);
+  const step: Step | undefined = steps[index];
+  const set = (patch: Partial<Demo>) => setDemo({ ...demo, ...patch });
+  const patchStep = (patch: Partial<Step>) =>
+    step && set({ steps: updateStep(steps, step.id, patch) });
+
+  function reorder(from: number, to: number) {
+    set({ steps: moveStep(steps, from, to) });
+    setSelected(to);
+  }
+
+  function deleteStep() {
+    if (!step || !demo) return;
+    const before = demo;
+    set({ steps: removeStep(steps, step.id) });
+    setSelected(Math.max(0, index - 1));
+    setToast({ text: 'Step deleted', undo: () => setDemo(before) });
+  }
+
+  async function run(label: string, task: () => Promise<void>) {
+    setBusy(label);
+    try {
+      await task();
+    } catch (e) {
+      setToast({ text: `Something went wrong: ${(e as Error).message}` });
+    } finally {
+      setBusy('');
+    }
+  }
+
+  const doExport = () =>
+    run('Exporting…', async () => {
+      const name = await exportHtml(demo);
+      setToast({ text: `Saved ${name}. Upload it anywhere and open it, or embed it.` });
+    });
+
+  const copyEmbed = () =>
+    run('Copying…', async () => {
+      await navigator.clipboard.writeText(embedCode(demo));
+      setToast({ text: 'Embed code copied. Put the exported HTML file next to your page.' });
+    });
+
+  return (
+    <div class="editor">
+      <header class="topbar">
+        <a class="back" href="editor.html" aria-label="Back to your demos" title="Your demos">
+          <img src="icons/icon-48.png" alt="" />
+        </a>
+        <input
+          class="title-input"
+          value={demo.title}
+          aria-label="Demo title"
+          onInput={(e) => set({ title: e.currentTarget.value })}
+        />
+        <span class="save-state">{saved ? 'Saved locally' : 'Saving…'}</span>
+        <div class="actions">
+          <label class="accent" title="Accent color">
+            <input
+              type="color"
+              value={demo.accent}
+              aria-label="Accent color"
+              onInput={(e) => set({ accent: e.currentTarget.value })}
+            />
+          </label>
+          <button
+            type="button"
+            class="btn"
+            disabled={!steps.length}
+            onClick={() => setPreview(true)}
+          >
+            ▶ Preview
+          </button>
+          <button type="button" class="btn" disabled={!steps.length || !!busy} onClick={copyEmbed}>
+            Copy embed code
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            disabled={!steps.length || !!busy}
+            onClick={doExport}
+          >
+            {busy || 'Export HTML'}
+          </button>
+        </div>
+      </header>
+
+      <aside class="steps" aria-label="Steps">
+        <div class="steps-head">
+          {steps.length} {steps.length === 1 ? 'step' : 'steps'}
+          <span>Drag to reorder</span>
+        </div>
+        <ol>
+          {steps.map((s, i) => (
+            <li
+              key={s.id}
+              class={`step-item${i === index ? ' active' : ''}${dragFrom === i ? ' dragging' : ''}`}
+              draggable
+              onDragStart={() => setDragFrom(i)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => dragFrom !== null && reorder(dragFrom, i)}
+              onDragEnd={() => setDragFrom(null)}
+            >
+              <button
+                type="button"
+                class="step-select"
+                aria-current={i === index}
+                onClick={() => setSelected(i)}
+              >
+                <span class="step-num">{i + 1}</span>
+                <img src={s.image} alt="" />
+                <span class="step-text">{s.tooltip || 'No tooltip'}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </aside>
+
+      <main class="canvas-area">
+        {step ? (
+          <StepCanvas step={step} tool={tool} accent={demo.accent} onChange={patchStep} />
+        ) : (
+          <div class="missing">
+            <p>All steps were deleted.</p>
+          </div>
+        )}
+      </main>
+
+      {step && (
+        <aside class="panel" aria-label="Step settings">
+          <div class="panel-head">
+            Step {index + 1} of {steps.length}
+            <div class="move">
+              <button
+                type="button"
+                class="icon-btn"
+                aria-label="Move step up"
+                disabled={index === 0}
+                onClick={() => reorder(index, index - 1)}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="icon-btn"
+                aria-label="Move step down"
+                disabled={index === steps.length - 1}
+                onClick={() => reorder(index, index + 1)}
+              >
+                ↓
+              </button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Tooltip</span>
+            <textarea
+              rows={3}
+              maxLength={280}
+              value={step.tooltip}
+              onInput={(e) => patchStep({ tooltip: e.currentTarget.value })}
+            />
+          </label>
+
+          <div class="field">
+            <span>Tool</span>
+            <div class="segmented">
+              <button
+                type="button"
+                aria-pressed={tool === 'hotspot'}
+                onClick={() => setTool('hotspot')}
+              >
+                ◎ Hotspot
+              </button>
+              <button type="button" aria-pressed={tool === 'blur'} onClick={() => setTool('blur')}>
+                ▦ Blur
+              </button>
+            </div>
+          </div>
+
+          <label class="toggle">
+            <input
+              type="checkbox"
+              checked={!!step.click}
+              onChange={(e) =>
+                patchStep({ click: e.currentTarget.checked ? { x: 0.5, y: 0.5 } : null })
+              }
+            />
+            Show hotspot (off = viewer uses Next)
+          </label>
+
+          <label class="field">
+            <span>
+              Zoom <b>{step.zoom}×</b>
+            </span>
+            <input
+              type="range"
+              min={1}
+              max={3}
+              step={0.25}
+              value={step.zoom}
+              onInput={(e) => patchStep({ zoom: Number(e.currentTarget.value) })}
+            />
+          </label>
+
+          <div class="field">
+            <span>Redactions</span>
+            <div class="row">
+              <span class="muted">
+                {step.blurs.length ? `${step.blurs.length} blurred area(s)` : 'None'}
+              </span>
+              {step.blurs.length > 0 && (
+                <button type="button" class="link" onClick={() => patchStep({ blurs: [] })}>
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+
+          {step.url && (
+            <div class="field">
+              <span>Recorded on</span>
+              <span class="muted url" title={step.url}>
+                {step.url}
+              </span>
+            </div>
+          )}
+
+          <button type="button" class="btn btn-danger" onClick={deleteStep}>
+            Delete step
+          </button>
+        </aside>
+      )}
+
+      {preview && <Preview demo={demo} onClose={() => setPreview(false)} />}
+
+      {toast && (
+        <div class="toast" role="status">
+          {toast.text}
+          {toast.undo && (
+            <button
+              type="button"
+              class="link"
+              onClick={() => {
+                toast.undo?.();
+                setToast(null);
+              }}
+            >
+              Undo
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Shows exactly what viewers get: the baked (redacted) images in the real player. */
+function Preview({ demo, onClose }: { demo: Demo; onClose: () => void }) {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let player: ReturnType<typeof mountPlayer> | undefined;
+    let cancelled = false;
+    bakeDemo(demo).then((p) => {
+      if (cancelled || !host.current) return;
+      player = mountPlayer(host.current, p);
+      host.current.querySelector<HTMLElement>('.ct')?.focus();
+    });
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => {
+      cancelled = true;
+      player?.destroy();
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [demo, onClose]);
+
+  return (
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Preview">
+      <div class="modal-bar">
+        <span>Preview · exactly what viewers see</span>
+        <button type="button" class="btn" onClick={onClose}>
+          Close (Esc)
+        </button>
+      </div>
+      <div class="modal-body" ref={host} />
+    </div>
+  );
+}
