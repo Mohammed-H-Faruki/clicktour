@@ -20,6 +20,10 @@ export function toPlayerDemo(demo: Demo, images: string[]): PlayerDemo {
       dotSize: s.dotSize,
       hideDot: s.hideDot,
       transition: s.transition,
+      target: s.target,
+      tipPos: s.tipPos,
+      tipAt: s.tipAt,
+      tipOpacity: s.tipOpacity,
     })),
   };
 }

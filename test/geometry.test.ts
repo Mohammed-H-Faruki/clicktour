@@ -6,7 +6,6 @@ import {
   normalizeRect,
   rectToPixels,
   redactionBlockSize,
-  tooltipPlacement,
   zoomViewport,
 } from '../src/core/geometry';
 
@@ -54,14 +53,6 @@ describe('redactionBlockSize', () => {
   it('uses big blocks so text is unreadable', () => {
     expect(redactionBlockSize(10)).toBe(12);
     expect(redactionBlockSize(60)).toBe(30);
-  });
-});
-
-describe('tooltipPlacement', () => {
-  it('goes below unless the hotspot is low', () => {
-    expect(tooltipPlacement({ x: 0.5, y: 0.2 })).toBe('below');
-    expect(tooltipPlacement({ x: 0.5, y: 0.8 })).toBe('above');
-    expect(tooltipPlacement(null)).toBe('center');
   });
 });
 

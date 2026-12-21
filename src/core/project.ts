@@ -2,7 +2,10 @@
 // Imports are untrusted input, so every field is checked before it is stored.
 import { clamp, clamp01, clampDot, clampZoom, cleanTransition } from './geometry';
 import { DEFAULT_ACCENT } from './model';
+import { clampOpacity, type TipPos } from './tooltip';
 import type { Annotation, Demo, Point, Rect, Step } from './types';
+
+const TIP_POSITIONS: TipPos[] = ['auto', 'above', 'below', 'left', 'right', 'custom'];
 
 export const PROJECT_FORMAT = 'clicktour-project';
 export const PROJECT_VERSION = 1;
@@ -87,6 +90,9 @@ function step(v: unknown, i: number): Step {
     dotSize: clampDot(v.dotSize),
     hideDot: v.hideDot === true,
     transition: cleanTransition(v.transition),
+    tipPos: TIP_POSITIONS.includes(v.tipPos as TipPos) ? (v.tipPos as TipPos) : 'auto',
+    tipAt: v.tipAt ? (point(v.tipAt) ?? undefined) : undefined,
+    tipOpacity: clampOpacity(v.tipOpacity),
     seconds:
       typeof v.seconds === 'number' && Number.isFinite(v.seconds)
         ? clamp(v.seconds, 0.5, 60)

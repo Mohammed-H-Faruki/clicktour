@@ -1,3 +1,5 @@
+import type { TipPos } from './tooltip';
+
 /** A point as fractions (0..1) of the screenshot's width and height. */
 export interface Point {
   x: number;
@@ -57,6 +59,12 @@ export interface Step {
   transition?: Transition;
   /** Seconds this step stays on screen in a video export. Unset = the video's default. */
   seconds?: number;
+  /** Tooltip side; 'custom' uses tipAt. Default auto. */
+  tipPos?: TipPos;
+  /** Where the author dragged the tooltip (fractions). */
+  tipAt?: Point;
+  /** Tooltip background opacity, 0.35–1. Default 1. */
+  tipOpacity?: number;
 }
 
 export interface Demo {
@@ -101,6 +109,11 @@ export interface PlayerStep {
   dotSize?: number;
   hideDot?: boolean;
   transition?: Transition;
+  /** Box of the clicked element, so auto placement can avoid covering it. */
+  target?: Rect | null;
+  tipPos?: TipPos;
+  tipAt?: Point;
+  tipOpacity?: number;
 }
 
 export interface PlayerDemo {

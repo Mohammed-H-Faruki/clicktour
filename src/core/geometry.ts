@@ -36,14 +36,6 @@ export function redactionBlockSize(regionHeightPx: number) {
   return Math.max(12, Math.round(regionHeightPx / 2));
 }
 
-export type Placement = 'above' | 'below' | 'center';
-
-/** Where the tooltip sits relative to the hotspot: below unless the hotspot is low on screen. */
-export function tooltipPlacement(click: Point | null): Placement {
-  if (!click) return 'center';
-  return click.y > 0.6 ? 'above' : 'below';
-}
-
 export const ZOOM_MIN = 1;
 export const ZOOM_MAX = 3;
 export const clampZoom = (z: number) => clamp(Number.isFinite(z) ? z : 1, ZOOM_MIN, ZOOM_MAX);
