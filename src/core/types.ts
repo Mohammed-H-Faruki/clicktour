@@ -42,6 +42,10 @@ export interface Step {
   /** Likely emails/phone numbers the editor offers to blur. Cleared once accepted or dismissed. */
   suggestedBlurs?: Rect[];
   annotations?: Annotation[];
+  /** Hotspot diameter in CSS px at full size. Default 30. */
+  dotSize?: number;
+  /** Keep the tooltip pointing at the spot but don't draw the dot; viewers use Next. */
+  hideDot?: boolean;
 }
 
 export interface Demo {
@@ -83,6 +87,8 @@ export interface PlayerStep {
   click: Point | null;
   tooltip: string;
   zoom: number;
+  dotSize?: number;
+  hideDot?: boolean;
 }
 
 export interface PlayerDemo {

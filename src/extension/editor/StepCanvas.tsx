@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { appendPoint, clamp01, normalizeRect, zoomViewport } from '../../core/geometry';
+import { appendPoint, clamp01, clampDot, normalizeRect, zoomViewport } from '../../core/geometry';
 import { isUsableRect } from '../../core/model';
 import type { Annotation, Point, Rect, Step } from '../../core/types';
 
@@ -195,8 +195,12 @@ export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom =
         )}
         {step.click && (
           <div
-            class="hotspot"
-            style={{ left: pct(step.click.x), top: pct(step.click.y) }}
+            class={`hotspot${step.hideDot ? ' ghost' : ''}`}
+            style={{
+              left: pct(step.click.x),
+              top: pct(step.click.y),
+              '--dot': `${clampDot(step.dotSize)}px`,
+            }}
             aria-hidden="true"
           />
         )}

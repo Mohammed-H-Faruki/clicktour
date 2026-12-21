@@ -1,4 +1,4 @@
-import { tooltipPlacement } from '../core/geometry';
+import { clampDot, tooltipPlacement } from '../core/geometry';
 import type { PlayerDemo } from '../core/types';
 import css from './player.css';
 
@@ -93,7 +93,11 @@ export function mountPlayer(root: HTMLElement, demo: PlayerDemo): PlayerHandle {
     canvas.style.transformOrigin = c ? `${pct(c.x)} ${pct(c.y)}` : '50% 50%';
     canvas.style.transform = `scale(${s.zoom || 1})`;
 
-    hotspot.hidden = !c;
+    hotspot.hidden = !c || !!s.hideDot;
+    const dot = clampDot(s.dotSize);
+    hotspot.style.width = hotspot.style.height = `${dot}px`;
+    hotspot.style.margin = `${-dot / 2}px 0 0 ${-dot / 2}px`;
+    player.style.setProperty('--ct-dot', `${dot}px`);
     if (c) {
       hotspot.style.left = pct(c.x);
       hotspot.style.top = pct(c.y);

@@ -381,9 +381,9 @@ button {
 }
 .hotspot {
   position: absolute;
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
+  width: var(--dot, 30px);
+  height: var(--dot, 30px);
+  margin: calc(var(--dot, 30px) / -2) 0 0 calc(var(--dot, 30px) / -2);
   border: 3px solid #fff;
   border-radius: 50%;
   background: var(--accent);
@@ -706,4 +706,10 @@ input[type="range"] {
 }
 .step-actions .btn {
   justify-content: center;
+}
+.hotspot.ghost {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--accent);
+  box-shadow: none;
 }

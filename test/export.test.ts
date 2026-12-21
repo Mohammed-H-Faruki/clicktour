@@ -40,7 +40,9 @@ describe('toPlayerDemo', () => {
     expect(json).not.toContain('blurs');
     expect(Object.keys(p.steps[0]).sort()).toEqual([
       'click',
+      'dotSize',
       'height',
+      'hideDot',
       'image',
       'tooltip',
       'width',

@@ -61,3 +61,7 @@ export function appendPoint(points: Point[], p: Point, minDistance = 0.002): Poi
   if (last && Math.hypot(p.x - last.x, p.y - last.y) < minDistance) return points;
   return [...points, { x: clamp01(p.x), y: clamp01(p.y) }];
 }
+
+export const DOT_SIZE = 30;
+export const clampDot = (n: unknown) =>
+  typeof n === 'number' && Number.isFinite(n) ? clamp(Math.round(n), 12, 72) : DOT_SIZE;

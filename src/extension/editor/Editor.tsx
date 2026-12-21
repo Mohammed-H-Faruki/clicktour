@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { clampDot } from '../../core/geometry';
 import { duplicateStep, moveStep, removeStep, updateStep } from '../../core/model';
 import type { Demo, Step } from '../../core/types';
 import { mountPlayer } from '../../player/player';
@@ -385,6 +386,33 @@ export function Editor({ id }: { id: string }) {
             />
             Show hotspot (off = viewer uses Next)
           </label>
+
+          {step.click && (
+            <>
+              <label class="field">
+                <span>
+                  Dot size <b>{clampDot(step.dotSize)}px</b>
+                </span>
+                <input
+                  type="range"
+                  min={12}
+                  max={72}
+                  step={2}
+                  value={clampDot(step.dotSize)}
+                  disabled={step.hideDot}
+                  onInput={(e) => patchStep({ dotSize: Number(e.currentTarget.value) })}
+                />
+              </label>
+              <label class="toggle">
+                <input
+                  type="checkbox"
+                  checked={!!step.hideDot}
+                  onChange={(e) => patchStep({ hideDot: e.currentTarget.checked })}
+                />
+                Hide the dot (tooltip still points here)
+              </label>
+            </>
+          )}
 
           <label class="field">
             <span>

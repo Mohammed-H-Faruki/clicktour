@@ -17,6 +17,8 @@ export function toPlayerDemo(demo: Demo, images: string[]): PlayerDemo {
       click: s.click,
       tooltip: s.tooltip,
       zoom: s.zoom,
+      dotSize: s.dotSize,
+      hideDot: s.hideDot,
     })),
   };
 }

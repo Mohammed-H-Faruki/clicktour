@@ -109,13 +109,13 @@
   border-radius: 2px;
 }
 .ct-below {
-  margin-top: 26px;
+  margin-top: calc(var(--ct-dot, 30px) / 2 + 11px);
 }
 .ct-below::before {
   top: -5px;
 }
 .ct-above {
-  margin-bottom: 26px;
+  margin-bottom: calc(var(--ct-dot, 30px) / 2 + 11px);
 }
 .ct-above::before {
   bottom: -5px;

@@ -96,3 +96,28 @@ describe('mountPlayer', () => {
     expect(document.querySelector('.ct')).toBeNull();
   });
 });
+
+describe('dot size and hidden dot', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="root"></div>';
+  });
+
+  it('sizes the dot and keeps it centered', () => {
+    const d = demo();
+    d.steps[0].dotSize = 48;
+    mountPlayer($('#root'), d);
+    expect($('.ct-hotspot').style.width).toBe('48px');
+    expect($('.ct-hotspot').style.margin).toBe('-24px 0px 0px -24px');
+  });
+
+  it('hides the dot but still anchors the tooltip at the spot', () => {
+    const d = demo();
+    d.steps[0].hideDot = true;
+    mountPlayer($('#root'), d);
+    expect($('.ct-hotspot').hidden).toBe(true);
+    expect($('.ct-tip').className).toContain('ct-below');
+    expect($('.ct-tip').style.left).toBe('20%');
+    $('.ct-btn-primary').click();
+    expect($('.ct-count').textContent).toBe('2 / 3');
+  });
+});
