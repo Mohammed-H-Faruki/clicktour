@@ -173,6 +173,11 @@ chrome.tabs.onUpdated.addListener(async (tabId, info) => {
   if (state?.tabId === tabId) inject(tabId).catch(() => {});
 });
 
+// Coming back to the recorded tab: take a fresh "before" screenshot right away.
+chrome.tabs.onActivated.addListener(async ({ tabId }) => {
+  if ((await getState())?.tabId === tabId) scheduleRefresh(150);
+});
+
 chrome.tabs.onRemoved.addListener(async (tabId) => {
   if ((await getState())?.tabId === tabId) await stop(false);
 });
