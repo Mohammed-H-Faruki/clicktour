@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clicktour: free, open-source Arcade alternative</title>
+<meta name="description" content="Record interactive product demos, export one HTML file, host anywhere. No watermark, no seats, no servers.">
+<meta property="og:title" content="Clicktour: free, open-source Arcade alternative">
+<meta property="og:description" content="Record interactive product demos, export one HTML file, host anywhere.">
+<meta property="og:image" content="https://mohammed-h-faruki.github.io/clicktour/social-preview.png">
+<link rel="icon" href="logo.png">
+<style>
+  :root { --accent: #6d5efc; --ink: #12142b; --muted: #5d6178; font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 500px at 50% -120px, #e7e3ff, transparent), #f7f7fb; }
+  main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 64px; text-align: center; }
+  .logo { width: 64px; height: 64px; }
+  h1 { margin: 16px 0 8px; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; letter-spacing: -0.02em; }
+  .lead { margin: 0 auto 26px; max-width: 640px; color: var(--muted); font-size: 18px; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+  .btn { display: inline-flex; gap: 8px; align-items: center; padding: 12px 20px; border-radius: 12px; font-weight: 650; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid #e3e4ee; }
+  .btn:hover { background: #f2f2f8; }
+  .btn-primary { color: #fff; background: var(--accent); border-color: transparent; box-shadow: 0 10px 24px -10px var(--accent); }
+  .btn-primary:hover { background: #4b3be0; }
+  .btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+  .demo { text-align: left; }
+  .note { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+  .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 48px; text-align: left; }
+  .point { background: #fff; border: 1px solid #e3e4ee; border-radius: 14px; padding: 18px; }
+  .point b { display: block; margin-bottom: 4px; }
+  .point span { color: var(--muted); font-size: 15px; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 48px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="logo.png" alt="Clicktour logo">
+  <h1>Interactive product demos.<br>One HTML file. Free.</h1>
+  <p class="lead">Clicktour is a free, open-source alternative to Arcade, Supademo and Storylane. No seats, no watermark, no servers. Try the demo below: click the glowing hotspot.</p>
+  <div class="buttons">
+    <a class="btn btn-primary" href="https://github.com/Mohammed-H-Faruki/clicktour/releases/latest">Download for Chrome</a>
+    <a class="btn" href="https://github.com/Mohammed-H-Faruki/clicktour">★ View on GitHub</a>
+  </div>
+  <div class="demo">
+    <iframe src="demo/index.html" title="Create a report in Acme Analytics" loading="lazy" allowfullscreen style="width:100%;aspect-ratio:1600/1032;border:0;color-scheme:normal"></iframe>
+  </div>
+  <p class="note">This demo was recorded and exported with Clicktour, then embedded here with its iframe snippet. <a href="demo/">Open the file on its own</a>.</p>
+  <div class="points">
+    <div class="point"><b>Record by clicking</b><span>Use your product like a user. Every click becomes a step.</span></div>
+    <div class="point"><b>Redact for real</b><span>Blur boxes are pixelated into the image, not hidden with CSS.</span></div>
+    <div class="point"><b>Host anywhere</b><span>One self-contained file. GitHub Pages, Netlify, S3, email.</span></div>
+    <div class="point"><b>100% local</b><span>No account, no analytics. Nothing leaves your computer.</span></div>
+  </div>
+  <footer>MIT licensed · <a href="https://github.com/Mohammed-H-Faruki/clicktour">github.com/Mohammed-H-Faruki/clicktour</a> · Acme Analytics is a fictional app.</footer>
+</main>
+</body>
+</html>
