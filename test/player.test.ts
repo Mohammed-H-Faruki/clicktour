@@ -43,17 +43,17 @@ describe('mountPlayer', () => {
     expect($<HTMLImageElement>('.ct-img').getAttribute('src')).toBe('data:a');
     expect($('.ct').style.getPropertyValue('--ct-accent')).toBe('#ff0066');
     expect($('.ct-hotspot').style.left).toBe('20%');
-    expect($('.ct-tip').className).toContain('ct-below');
+    expect($('.ct-tip').className).toContain('ct-right'); // auto: beside the hotspot, room on the right
     expect($<HTMLButtonElement>('.ct-nav .ct-btn').hidden).toBe(true);
   });
 
-  it('advances on hotspot click, zooms around the hotspot, and places the tip above low hotspots', () => {
+  it('advances on hotspot click, zooms around the hotspot, and moves the tip to the roomier side', () => {
     const p = mountPlayer($('#root'), demo());
     $('.ct-hotspot').click();
     expect(p.index).toBe(1);
     expect($('.ct-canvas').style.transform).toBe('scale(2)');
     expect($('.ct-canvas').style.transformOrigin).toBe('80% 90%');
-    expect($('.ct-tip').className).toContain('ct-above');
+    expect($('.ct-tip').className).toContain('ct-left');
   });
 
   it('hides the hotspot on steps without a click and finishes with replay', () => {
@@ -115,8 +115,9 @@ describe('dot size and hidden dot', () => {
     d.steps[0].hideDot = true;
     mountPlayer($('#root'), d);
     expect($('.ct-hotspot').hidden).toBe(true);
-    expect($('.ct-tip').className).toContain('ct-below');
+    expect($('.ct-tip').className).toContain('ct-right');
     expect($('.ct-tip').style.left).toBe('20%');
+    expect($('.ct-tip').style.top).toBe('30%');
     $('.ct-btn-primary').click();
     expect($('.ct-count').textContent).toBe('2 / 3');
   });
@@ -139,5 +140,35 @@ describe('transitions', () => {
     expect(img.className).toBe('ct-img');
     p.next();
     expect(img.className).toBe('ct-img ct-in-fade');
+  });
+});
+
+describe('tooltip position and opacity', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="root"></div>';
+  });
+
+  it('uses a chosen side, a dragged spot, and the opacity', () => {
+    const d = demo();
+    d.steps[0].tipPos = 'above';
+    d.steps[0].tipOpacity = 0.6;
+    d.steps[1].tipPos = 'custom';
+    d.steps[1].tipAt = { x: 0.25, y: 0.75 };
+    const p = mountPlayer($('#root'), d);
+    expect($('.ct-tip').className).toContain('ct-above');
+    expect($('.ct-tip').style.getPropertyValue('--ct-tip-alpha')).toBe('60%');
+    p.next();
+    expect($('.ct-tip').className).toContain('ct-custom');
+    expect($('.ct-tip').style.left).toBe('25%');
+    expect($('.ct-tip').style.top).toBe('75%');
+    expect($('.ct-tip').style.getPropertyValue('--ct-tip-alpha')).toBe('100%');
+  });
+
+  it('avoids the clicked element when it knows its box', () => {
+    const d = demo();
+    d.steps[0].click = { x: 0.9, y: 0.08 };
+    d.steps[0].target = { x: 0.83, y: 0.05, w: 0.14, h: 0.06 };
+    mountPlayer($('#root'), d);
+    expect($('.ct-tip').className).toContain('ct-left');
   });
 });

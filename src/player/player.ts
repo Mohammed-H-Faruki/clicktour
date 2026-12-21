@@ -1,4 +1,5 @@
-import { clampDot, cleanTransition, tooltipPlacement } from '../core/geometry';
+import { clampDot, cleanTransition } from '../core/geometry';
+import { clampOpacity, tipStyle } from '../core/tooltip';
 import type { PlayerDemo } from '../core/types';
 import css from './player.css';
 
@@ -21,7 +22,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function injectCss(doc: Document) {
+export function injectCss(doc: Document) {
   if (doc.getElementById('ct-player-css')) return;
   const style = doc.createElement('style');
   style.id = 'ct-player-css';
@@ -107,14 +108,11 @@ export function mountPlayer(root: HTMLElement, demo: PlayerDemo): PlayerHandle {
     }
 
     // Anchor the tooltip at the hotspot and shift it by the same fraction, so it never overflows.
-    const place = tooltipPlacement(c);
-    tip.className = `ct-tip ct-${place}`;
-    const ax = c ? c.x : 0.5;
-    tip.style.left = pct(ax);
-    tip.style.transform = `translateX(${pct(-ax)})`;
-    tip.style.setProperty('--ct-arrow', pct(ax));
-    tip.style.top = place === 'below' && c ? pct(c.y) : '';
-    tip.style.bottom = place === 'above' && c ? pct(1 - c.y) : place === 'center' ? '16px' : '';
+    const { placement, style, arrow } = tipStyle(s);
+    tip.className = `ct-tip ct-${placement}`;
+    Object.assign(tip.style, style);
+    tip.style.setProperty('--ct-arrow', arrow);
+    tip.style.setProperty('--ct-tip-alpha', `${Math.round(clampOpacity(s.tipOpacity) * 100)}%`);
     tip.style.animation = 'none';
     void tip.offsetWidth;
     tip.style.animation = '';

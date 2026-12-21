@@ -96,10 +96,12 @@
   position: absolute;
   z-index: 3;
   width: max-content;
-  max-width: min(320px, 72%);
-  padding: 12px 14px 10px;
-  border-radius: 12px;
-  background: var(--ct-ink);
+  max-width: min(280px, 60%);
+  padding: 10px 12px 8px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ct-ink) var(--ct-tip-alpha, 100%), transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   box-shadow: 0 12px 32px -8px rgba(15, 18, 34, 0.55);
   animation: ct-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -110,7 +112,7 @@
   width: 12px;
   height: 12px;
   margin-left: -6px;
-  background: var(--ct-ink);
+  background: inherit;
   transform: rotate(45deg);
   border-radius: 2px;
 }
@@ -126,11 +128,34 @@
 .ct-above::before {
   bottom: -5px;
 }
-.ct-center::before {
+.ct-center::before,
+.ct-custom::before {
   display: none;
 }
+.ct-left,
+.ct-right {
+  max-width: min(260px, 42%);
+}
+.ct-right {
+  margin-left: calc(var(--ct-dot, 30px) / 2 + 11px);
+}
+.ct-left {
+  margin-right: calc(var(--ct-dot, 30px) / 2 + 11px);
+}
+.ct-left::before,
+.ct-right::before {
+  left: auto;
+  top: clamp(12px, var(--ct-arrow, 50%), calc(100% - 12px));
+  margin: -6px 0 0;
+}
+.ct-right::before {
+  left: -5px;
+}
+.ct-left::before {
+  right: -5px;
+}
 .ct-text {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-weight: 500;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
