@@ -12,6 +12,13 @@ export interface Rect {
   h: number;
 }
 
+/** Drawings on a screenshot. Coordinates are fractions; text size is a fraction of image height. */
+export type Annotation =
+  | { kind: 'rect'; x: number; y: number; w: number; h: number; color: string }
+  | { kind: 'ellipse'; x: number; y: number; w: number; h: number; color: string }
+  | { kind: 'text'; x: number; y: number; text: string; color: string; size: number }
+  | { kind: 'pen'; points: Point[]; color: string };
+
 export interface Step {
   id: string;
   /** Screenshot as a data URL. Kept unredacted locally; blurs are burned in on export. */
@@ -34,6 +41,7 @@ export interface Step {
   targetKey?: string;
   /** Likely emails/phone numbers the editor offers to blur. Cleared once accepted or dismissed. */
   suggestedBlurs?: Rect[];
+  annotations?: Annotation[];
 }
 
 export interface Demo {

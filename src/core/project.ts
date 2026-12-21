@@ -1,8 +1,8 @@
 // Editable project files (.clicktour.json): back up a demo or move it to another browser.
 // Imports are untrusted input, so every field is checked before it is stored.
-import { clamp01, clampZoom } from './geometry';
+import { clamp, clamp01, clampZoom } from './geometry';
 import { DEFAULT_ACCENT } from './model';
-import type { Demo, Point, Rect, Step } from './types';
+import type { Annotation, Demo, Point, Rect, Step } from './types';
 
 export const PROJECT_FORMAT = 'clicktour-project';
 export const PROJECT_VERSION = 1;
@@ -34,6 +34,34 @@ function rect(v: unknown): Rect {
   };
 }
 
+const color = (v: unknown) =>
+  typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : '#ef4444';
+
+function annotation(v: unknown): Annotation {
+  if (!isObj(v)) throw new Error('Invalid drawing');
+  if (v.kind === 'rect' || v.kind === 'ellipse')
+    return { kind: v.kind, ...rect(v), color: color(v.color) };
+  if (v.kind === 'text') {
+    const p = point(v) ?? { x: 0, y: 0 };
+    return {
+      kind: 'text',
+      ...p,
+      text: str(v.text, 200),
+      color: color(v.color),
+      size:
+        typeof v.size === 'number' && Number.isFinite(v.size) ? clamp(v.size, 0.01, 0.2) : 0.035,
+    };
+  }
+  if (v.kind === 'pen' && Array.isArray(v.points)) {
+    return {
+      kind: 'pen',
+      points: v.points.slice(0, 5000).map((p) => point(p) ?? { x: 0, y: 0 }),
+      color: color(v.color),
+    };
+  }
+  throw new Error('Invalid drawing');
+}
+
 function step(v: unknown, i: number): Step {
   if (!isObj(v)) throw new Error(`Step ${i + 1} is not valid`);
   if (typeof v.image !== 'string' || !/^data:image\/(png|jpeg|webp);base64,/.test(v.image)) {
@@ -56,6 +84,7 @@ function step(v: unknown, i: number): Step {
     pageTitle: str(v.pageTitle, 300),
     createdAt: typeof v.createdAt === 'number' ? v.createdAt : 0,
     suggestedBlurs: Array.isArray(v.suggestedBlurs) ? v.suggestedBlurs.map(rect) : [],
+    annotations: Array.isArray(v.annotations) ? v.annotations.slice(0, 200).map(annotation) : [],
   };
 }
 

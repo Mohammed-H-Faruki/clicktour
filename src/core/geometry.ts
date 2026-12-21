@@ -54,3 +54,10 @@ export function zoomViewport(click: Point | null, zoom: number): Rect {
   const o = click ?? { x: 0.5, y: 0.5 };
   return { x: o.x * (1 - 1 / z), y: o.y * (1 - 1 / z), w: 1 / z, h: 1 / z };
 }
+
+/** Adds a freehand point unless it is too close to the last one (keeps strokes small). */
+export function appendPoint(points: Point[], p: Point, minDistance = 0.002): Point[] {
+  const last = points.at(-1);
+  if (last && Math.hypot(p.x - last.x, p.y - last.y) < minDistance) return points;
+  return [...points, { x: clamp01(p.x), y: clamp01(p.y) }];
+}

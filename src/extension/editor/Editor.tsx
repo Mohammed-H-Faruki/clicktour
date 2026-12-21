@@ -6,6 +6,17 @@ import { loadDemo, saveDemo } from '../storage';
 import { bakeDemo, embedCode, exportHtml, exportProject } from './exporter';
 import { StepCanvas, type Tool } from './StepCanvas';
 
+const TOOLS: [Tool, string][] = [
+  ['hotspot', '◎ Hotspot'],
+  ['blur', '▦ Blur'],
+  ['rect', '▢ Box'],
+  ['ellipse', '◯ Circle'],
+  ['text', 'T Text'],
+  ['pen', '✎ Draw'],
+];
+const DRAW_TOOLS: Tool[] = ['rect', 'ellipse', 'text', 'pen'];
+const KIND_NAMES = { rect: 'Box', ellipse: 'Circle', text: 'Text', pen: 'Drawing' } as const;
+
 type Toast = { text: string; undo?: () => void } | null;
 
 export function Editor({ id }: { id: string }) {
@@ -13,6 +24,7 @@ export function Editor({ id }: { id: string }) {
   const [selected, setSelected] = useState(0);
   const [tool, setTool] = useState<Tool>('hotspot');
   const [view, setView] = useState(1);
+  const [ink, setInk] = useState('#ef4444');
   const zoomView = (d: number) =>
     setView((v) => Math.min(3, Math.max(0.5, Math.round((v + d) * 4) / 4)));
   const [saved, setSaved] = useState(true);
@@ -189,6 +201,7 @@ export function Editor({ id }: { id: string }) {
             step={step}
             tool={tool}
             accent={demo.accent}
+            ink={ink}
             onChange={patchStep}
             view={view}
           />
@@ -293,19 +306,66 @@ export function Editor({ id }: { id: string }) {
 
           <div class="field">
             <span>Tool</span>
-            <div class="segmented">
-              <button
-                type="button"
-                aria-pressed={tool === 'hotspot'}
-                onClick={() => setTool('hotspot')}
-              >
-                ◎ Hotspot
-              </button>
-              <button type="button" aria-pressed={tool === 'blur'} onClick={() => setTool('blur')}>
-                ▦ Blur
-              </button>
+            <div class="segmented tools">
+              {TOOLS.map(([t, label]) => (
+                <button key={t} type="button" aria-pressed={tool === t} onClick={() => setTool(t)}>
+                  {label}
+                </button>
+              ))}
             </div>
+            {DRAW_TOOLS.includes(tool) && (
+              <label class="row ink">
+                <span class="muted">Drawing color</span>
+                <input
+                  type="color"
+                  value={ink}
+                  aria-label="Drawing color"
+                  onInput={(e) => setInk(e.currentTarget.value)}
+                />
+              </label>
+            )}
           </div>
+
+          {!!step.annotations?.length && (
+            <div class="field">
+              <span>Drawings</span>
+              <ul class="drawings-list">
+                {step.annotations.map((a, i) => (
+                  <li key={i}>
+                    <span class="swatch" style={{ background: a.color }} />
+                    {a.kind === 'text' ? (
+                      <input
+                        value={a.text}
+                        aria-label="Label text"
+                        maxLength={200}
+                        onInput={(e) =>
+                          patchStep({
+                            annotations: step.annotations?.map((x, j) =>
+                              j === i && x.kind === 'text'
+                                ? { ...x, text: e.currentTarget.value }
+                                : x,
+                            ),
+                          })
+                        }
+                      />
+                    ) : (
+                      <span class="grow">{KIND_NAMES[a.kind]}</span>
+                    )}
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      aria-label={`Delete ${KIND_NAMES[a.kind]}`}
+                      onClick={() =>
+                        patchStep({ annotations: step.annotations?.filter((_, j) => j !== i) })
+                      }
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <label class="toggle">
             <input

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  appendPoint,
   clampZoom,
   normalizeRect,
   rectToPixels,
@@ -86,5 +87,18 @@ describe('zoomViewport', () => {
 
   it('zooms on the center when there is no hotspot', () => {
     expect(zoomViewport(null, 2)).toEqual({ x: 0.25, y: 0.25, w: 0.5, h: 0.5 });
+  });
+});
+
+describe('appendPoint', () => {
+  it('skips points too close to the last one and clamps', () => {
+    let pts = appendPoint([], { x: 0.1, y: 0.1 });
+    pts = appendPoint(pts, { x: 0.1005, y: 0.1 });
+    expect(pts).toHaveLength(1);
+    pts = appendPoint(pts, { x: 1.4, y: 0.2 });
+    expect(pts).toEqual([
+      { x: 0.1, y: 0.1 },
+      { x: 1, y: 0.2 },
+    ]);
   });
 });

@@ -1,5 +1,6 @@
 // Burns redactions into the pixels and shrinks screenshots for export. The original image never
 // leaves the browser; only this baked copy goes into the HTML file.
+import { drawAnnotation } from '../../core/draw';
 import { rectToPixels, redactionBlockSize } from '../../core/geometry';
 import type { Step } from '../../core/types';
 
@@ -39,5 +40,6 @@ export async function bakeStep(step: Step, maxWidth = EXPORT_MAX_WIDTH): Promise
     const p = rectToPixels(r, canvas.width, canvas.height);
     pixelate(ctx, p.x, p.y, p.w, p.h);
   }
+  for (const a of step.annotations ?? []) drawAnnotation(ctx, a, canvas.width, canvas.height);
   return canvas.toDataURL('image/webp', 0.86);
 }

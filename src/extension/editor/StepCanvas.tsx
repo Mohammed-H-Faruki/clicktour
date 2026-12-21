@@ -1,18 +1,29 @@
 import { useRef, useState } from 'preact/hooks';
-import { clamp01, normalizeRect, zoomViewport } from '../../core/geometry';
+import { appendPoint, clamp01, normalizeRect, zoomViewport } from '../../core/geometry';
 import { isUsableRect } from '../../core/model';
-import type { Point, Rect, Step } from '../../core/types';
+import type { Annotation, Point, Rect, Step } from '../../core/types';
 
-export type Tool = 'hotspot' | 'blur';
+export type Tool = 'hotspot' | 'blur' | 'rect' | 'ellipse' | 'text' | 'pen';
 
 interface Props {
   step: Step;
   tool: Tool;
   accent: string;
+  /** Color for new drawings. */
+  ink: string;
   onChange: (patch: Partial<Step>) => void;
   /** Editor view zoom: 1 = fit the canvas area. */
   view?: number;
 }
+
+const HINTS: Record<Tool, string> = {
+  hotspot: 'Click or drag on the screenshot to move the hotspot.',
+  blur: 'Drag over anything sensitive. It is pixelated in the exported file.',
+  rect: 'Drag to draw a box.',
+  ellipse: 'Drag to draw a circle or ellipse.',
+  text: 'Click where the label should go, then edit its text in the panel.',
+  pen: 'Hold and drag to draw freely.',
+};
 
 const pct = (n: number) => `${n * 100}%`;
 const rectStyle = (r: Rect) => ({
@@ -22,10 +33,58 @@ const rectStyle = (r: Rect) => ({
   height: pct(r.h),
 });
 
-export function StepCanvas({ step, tool, accent, onChange, view: viewZoom = 1 }: Props) {
+/** SVG version of an annotation, in a viewBox the size of the screenshot. */
+export function AnnotationShape({ a, w, h }: { a: Annotation; w: number; h: number }) {
+  const sw = Math.max(2, Math.round(w * 0.0035));
+  const common = {
+    stroke: a.color,
+    'stroke-width': sw,
+    fill: 'none',
+    'stroke-linejoin': 'round',
+    'stroke-linecap': 'round',
+  } as const;
+  if (a.kind === 'rect')
+    return (
+      <rect x={a.x * w} y={a.y * h} width={a.w * w} height={a.h * h} rx={sw * 2} {...common} />
+    );
+  if (a.kind === 'ellipse') {
+    return (
+      <ellipse
+        cx={(a.x + a.w / 2) * w}
+        cy={(a.y + a.h / 2) * h}
+        rx={(a.w / 2) * w}
+        ry={(a.h / 2) * h}
+        {...common}
+      />
+    );
+  }
+  if (a.kind === 'pen')
+    return <polyline points={a.points.map((p) => `${p.x * w},${p.y * h}`).join(' ')} {...common} />;
+  const px = a.size * h;
+  return (
+    <text
+      x={a.x * w}
+      y={a.y * h}
+      dominant-baseline="hanging"
+      font-size={px}
+      font-weight="700"
+      font-family="ui-sans-serif, system-ui, sans-serif"
+      fill={a.color}
+      stroke="#fff"
+      stroke-width={Math.max(3, px / 5)}
+      paint-order="stroke"
+    >
+      {a.text}
+    </text>
+  );
+}
+
+export function StepCanvas({ step, tool, accent, ink, onChange, view: viewZoom = 1 }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<{ from: Point; to: Point } | null>(null);
+  const [stroke, setStroke] = useState<Point[] | null>(null);
   const [dragging, setDragging] = useState(false);
+  const annotations = step.annotations ?? [];
 
   const toPoint = (e: PointerEvent): Point => {
     const r = box.current?.getBoundingClientRect();
@@ -35,6 +94,7 @@ export function StepCanvas({ step, tool, accent, onChange, view: viewZoom = 1 }:
       y: clamp01((e.clientY - r.top) / r.height),
     };
   };
+  const addAnnotation = (a: Annotation) => onChange({ annotations: [...annotations, a] });
 
   function down(e: PointerEvent) {
     if (e.button !== 0 || (e.target as HTMLElement).closest('.blur-remove')) return;
@@ -43,25 +103,40 @@ export function StepCanvas({ step, tool, accent, onChange, view: viewZoom = 1 }:
     if (tool === 'hotspot') {
       setDragging(true);
       onChange({ click: p });
-    } else {
-      setDraft({ from: p, to: p });
-    }
+    } else if (tool === 'pen') setStroke([p]);
+    else if (tool === 'text')
+      addAnnotation({ kind: 'text', ...p, text: 'Label', color: ink, size: 0.035 });
+    else setDraft({ from: p, to: p });
   }
 
   function move(e: PointerEvent) {
     if (tool === 'hotspot' && dragging) onChange({ click: toPoint(e) });
+    else if (stroke) setStroke(appendPoint(stroke, toPoint(e)));
     else if (draft) setDraft({ ...draft, to: toPoint(e) });
   }
 
   function up() {
     setDragging(false);
+    if (stroke) {
+      if (stroke.length > 1) addAnnotation({ kind: 'pen', points: stroke, color: ink });
+      setStroke(null);
+    }
     if (!draft) return;
     const r = normalizeRect(draft.from, draft.to);
     setDraft(null);
-    if (isUsableRect(r)) onChange({ blurs: [...step.blurs, r] });
+    if (!isUsableRect(r)) return;
+    if (tool === 'blur') onChange({ blurs: [...step.blurs, r] });
+    else if (tool === 'rect' || tool === 'ellipse') addAnnotation({ kind: tool, ...r, color: ink });
   }
 
   const view = step.zoom > 1 ? zoomViewport(step.click, step.zoom) : null;
+  const draftRect = draft && normalizeRect(draft.from, draft.to);
+  const preview: Annotation | null =
+    stroke && stroke.length > 1
+      ? { kind: 'pen', points: stroke, color: ink }
+      : draftRect && (tool === 'rect' || tool === 'ellipse')
+        ? { kind: tool, ...draftRect, color: ink }
+        : null;
 
   return (
     <div
@@ -82,6 +157,17 @@ export function StepCanvas({ step, tool, accent, onChange, view: viewZoom = 1 }:
           alt={`Screenshot of ${step.pageTitle || 'the page'}`}
           draggable={false}
         />
+        <svg
+          class="drawings"
+          viewBox={`0 0 ${step.width} ${step.height}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {annotations.map((a, i) => (
+            <AnnotationShape key={i} a={a} w={step.width} h={step.height} />
+          ))}
+          {preview && <AnnotationShape a={preview} w={step.width} h={step.height} />}
+        </svg>
         {view && (
           <>
             <div class="zoom-shade" style={rectStyle(view)} />
@@ -104,7 +190,9 @@ export function StepCanvas({ step, tool, accent, onChange, view: viewZoom = 1 }:
             </button>
           </div>
         ))}
-        {draft && <div class="blur draft" style={rectStyle(normalizeRect(draft.from, draft.to))} />}
+        {draft && tool === 'blur' && draftRect && (
+          <div class="blur draft" style={rectStyle(draftRect)} />
+        )}
         {step.click && (
           <div
             class="hotspot"
@@ -113,11 +201,7 @@ export function StepCanvas({ step, tool, accent, onChange, view: viewZoom = 1 }:
           />
         )}
       </div>
-      <p class="hint">
-        {tool === 'hotspot'
-          ? 'Click or drag on the screenshot to move the hotspot.'
-          : 'Drag over anything sensitive. It is pixelated in the exported file.'}
-      </p>
+      <p class="hint">{HINTS[tool]}</p>
     </div>
   );
 }
